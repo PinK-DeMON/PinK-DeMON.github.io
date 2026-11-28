@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>CH3 RAII与智能指针 | Welcome to Alex's blog!</title><meta name="author" content="Alex Yuan"><meta name="copyright" content="Alex Yuan"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="RAIIRAII 哲学（Resource Acquisition Is Initialization，资源获取即初始化）：  核心思想：把资源（堆内存、互斥锁、Linux 文件描述符 fd、文件句柄）的生命周期绑定到栈对象的生命周期上——构造时获取，析构时自动释放。 无论函数是正常返回、中途 return 还是抛异常，栈展开都会保证析构函数必然执行，彻底杜绝资源泄漏。  其实就是 “靠对象的构造和">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CH3 RAII与智能指针">
+<meta property="og:url" content="https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/index.html">
+<meta property="og:site_name" content="Welcome to Alex&#39;s blog!">
+<meta property="og:description" content="RAIIRAII 哲学（Resource Acquisition Is Initialization，资源获取即初始化）：  核心思想：把资源（堆内存、互斥锁、Linux 文件描述符 fd、文件句柄）的生命周期绑定到栈对象的生命周期上——构造时获取，析构时自动释放。 无论函数是正常返回、中途 return 还是抛异常，栈展开都会保证析构函数必然执行，彻底杜绝资源泄漏。  其实就是 “靠对象的构造和">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp">
+<meta property="article:published_time" content="2026-11-28T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T11:47:36.719Z">
+<meta property="article:author" content="Alex Yuan">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "CH3 RAII与智能指针",
+  "url": "https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/",
+  "image": "https://pink-demon.github.io/img/IMG_20261126_233659.webp",
+  "datePublished": "2026-11-28T16:00:00.000Z",
+  "dateModified": "2026-11-28T11:47:36.719Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Alex Yuan",
+      "url": "https://pink-demon.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'CH3 RAII与智能指针',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH3 RAII与智能指针</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH3 RAII与智能指针</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T11:47:36.719Z" title="更新于 2026-11-28 11:47:36">2026-11-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="RAII"><a href="#RAII" class="headerlink" title="RAII"></a>RAII</h2><p><strong>RAII 哲学（Resource Acquisition Is Initialization，资源获取即初始化）</strong>：</p>
+<ul>
+<li>核心思想：把资源（堆内存、互斥锁、Linux 文件描述符 <code>fd</code>、文件句柄）的生命周期绑定到<strong>栈对象的生命周期</strong>上——构造时获取，析构时自动释放。</li>
+<li>无论函数是正常返回、中途 <code>return</code> 还是抛异常，栈展开都会保证析构函数必然执行，彻底杜绝资源泄漏。</li>
+</ul>
+<p>其实就是 <strong>“靠对象的构造和析构，自动配对管理资源”</strong>（例如：智能指针管理堆内存、<code>std::lock_guard</code> 管理互斥锁、自定义的 <code>FdGuard</code> 在析构时自动 <code>::close(fd)</code> 管理 Linux 文件描述符，禁止拷贝、允许移动）。</p>
+<h2 id="智能指针"><a href="#智能指针" class="headerlink" title="智能指针"></a>智能指针</h2><h3 id="std-unique-ptr"><a href="#std-unique-ptr" class="headerlink" title="std::unique_ptr"></a><code>std::unique_ptr</code></h3><p>是一种<strong>独占</strong>的智能指针，禁止其他智能指针通过拷贝构造或者拷贝赋值的方式与其共享同一个对象，从而避免了重复析构或释放带来的错误。默认情况下没有额外开销（64 位下 <code>sizeof == 8</code> 字节，与裸指针完全一样大），是现代 C++ 中的<strong>首选智能指针</strong>。</p>
+<p>这里禁止拷贝构造和拷贝赋值就是通过上一章节提到的 <code>= delete</code> 关键字实现的：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">unique_ptr</span>(<span class="type">const</span> unique_ptr&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">unique_ptr&amp; <span class="keyword">operator</span>=(<span class="type">const</span> unique_ptr&amp;) = <span class="keyword">delete</span>;</span><br></pre></td></tr></table></figure>
+
+<h4 id="基本用法与-std-make-unique"><a href="#基本用法与-std-make-unique" class="headerlink" title="基本用法与 std::make_unique"></a>基本用法与 <code>std::make_unique</code></h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">std::unique_ptr&lt;<span class="type">int</span>&gt; ptr1 = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">10</span>);</span><br><span class="line"><span class="keyword">auto</span> ptr2 = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">10</span>);         <span class="comment">// 推荐：右边已经写明类型，左边用 auto</span></span><br><span class="line"><span class="keyword">auto</span> arr = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(<span class="number">10</span>);        <span class="comment">// 管理动态数组，析构时自动调用 delete[]</span></span><br><span class="line"><span class="function">std::unique_ptr&lt;Entity&gt; <span class="title">entity</span><span class="params">(<span class="keyword">new</span> Entity())</span></span>;  <span class="comment">// 显式调用构造函数（不推荐直接 new）</span></span><br><span class="line"><span class="comment">// auto ptr3 = ptr2;                           // ❌ 非法：禁止拷贝！</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>为什么优先使用 <code>std::make_unique</code> 而不是直接 <code>new</code>？</strong></p>
+<ol>
+<li>避免把类型名重复写两遍，代码更简洁；</li>
+<li><strong>异常安全</strong>：在类似 <code>foo(std::unique_ptr&lt;A&gt;(new A()), bar())</code> 的调用中（C++17 之前参数求值顺序不固定），如果 <code>new A()</code> 成功但 <code>bar()</code> 抛出异常，可能导致内存泄漏；使用 <code>make_unique</code> 可杜绝此风险。</li>
+</ol>
+</blockquote>
+<h4 id="移动所有权与常用成员函数"><a href="#移动所有权与常用成员函数" class="headerlink" title="移动所有权与常用成员函数"></a>移动所有权与常用成员函数</h4><p>虽然 <code>unique_ptr</code> 不可复制，但是它可以通过 <code>std::move</code> 将所有权转移给其他 <code>unique_ptr</code>：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> p1 = std::<span class="built_in">make_unique</span>&lt;Foo&gt;();</span><br><span class="line"><span class="keyword">auto</span> p2 = std::<span class="built_in">move</span>(p1); <span class="comment">// 把 p1 移动给 p2，此时 p1 变为 nullptr</span></span><br></pre></td></tr></table></figure>
+
+<p>三个常用操作对比：</p>
+<ul>
+<li><code>p.get()</code>：返回底层裸指针，<strong>不交出所有权</strong>（<code>p</code> 依然负责析构释放）；</li>
+<li><code>p.reset(new_ptr)</code>：销毁当前管理的对象，并接管新指针（无参 <code>p.reset()</code> 等价于 <code>p = nullptr;</code>）；</li>
+<li><code>p.release()</code>：<strong>交出所有权</strong>并返回裸指针，同时将 <code>p</code> 置空——交出后 <code>p</code> 不再负责释放，调用方必须自己接管或 <code>delete</code>。</li>
+</ul>
+<h4 id="自定义删除器（Custom-Deleter）"><a href="#自定义删除器（Custom-Deleter）" class="headerlink" title="自定义删除器（Custom Deleter）"></a>自定义删除器（Custom Deleter）</h4><p>当需要管理非 <code>delete</code> 释放的资源（如 C 语言 <code>FILE*</code> 需要用 <code>fclose</code> 释放）时，可以为 <code>unique_ptr</code> 指定自定义删除器：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdio&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">FileCloser</span> &#123;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">operator</span><span class="params">()</span><span class="params">(FILE* fp)</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (fp) std::<span class="built_in">fclose</span>(fp);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 离开作用域自动调用 FileCloser::operator() 关闭文件</span></span><br><span class="line"><span class="function">std::unique_ptr&lt;FILE, FileCloser&gt; <span class="title">fp</span><span class="params">(std::fopen(<span class="string">&quot;test.txt&quot;</span>, <span class="string">&quot;r&quot;</span>))</span></span>;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>注意</strong>：<code>unique_ptr</code> 的删除器是其<strong>模板类型的一部分</strong>（使用无状态函数对象 &#x2F; 空结构体作为删除器时，借助空基类优化 <code>sizeof</code> 依然是 8 字节）；而 <code>shared_ptr</code> 的删除器存在控制块里，不影响 <code>shared_ptr&lt;T&gt;</code> 的类型。</p>
+</blockquote>
+<hr>
+<h3 id="std-shared-ptr"><a href="#std-shared-ptr" class="headerlink" title="std::shared_ptr"></a><code>std::shared_ptr</code></h3><p>这是一种可以共享的智能指针，多个不同的 <code>shared_ptr</code> 可以共同指向同一个对象。在 <code>shared_ptr</code> 被首次创建时，会在堆上分配一个<strong>控制块（Control Block）</strong>，内部存放<strong>强引用计数</strong>（统计 <code>shared_ptr</code> 数量）、<strong>弱引用计数</strong>（统计 <code>weak_ptr</code> 数量）以及自定义删除器等。对 <code>shared_ptr</code> 进行拷贝、析构时，强引用计数会原子增减（而移动时计数不变，无原子开销）。</p>
+<p>注意：<strong>绝对不能用同一个裸指针去构造两个独立的 <code>shared_ptr</code></strong>，否则会生成两个独立控制块，析构时导致 Double Free 崩溃！</p>
+<p><code>shared_ptr</code> 对象本身包含两个指针 <code>ptr_</code> 和 <code>ctrl_</code>（64 位下共占 <strong>16 字节</strong>，作为局部变量时位于栈上），分别指向堆上的目标对象和控制块。</p>
+<blockquote>
+<p><strong>为什么不把 <code>ptr_</code> 也塞进控制块里，让 <code>shared_ptr</code> 只占 8 字节？</strong></p>
+<ol>
+<li>因为每次 <code>*sp</code> 如果都要先读控制块再读对象，会多一次内存跳转、拖慢热路径；</li>
+<li>分开存两个指针后，还能支持<strong>别名构造</strong>（<code>ptr_</code> 指向大对象内部的某个成员，<code>ctrl_</code> 指向大对象的控制块以保活整个大对象）以及多继承下的基类指针偏移。</li>
+</ol>
+</blockquote>
+<h4 id="基本用法与-get-红线"><a href="#基本用法与-get-红线" class="headerlink" title="基本用法与 .get() 红线"></a>基本用法与 <code>.get()</code> 红线</h4><ol>
+<li>创建共享智能指针：<code>auto pointer = std::make_shared&lt;int&gt;(10);</code></li>
+<li>获取原始指针（<strong>不增加引用计数、不交出所有权</strong>）：<code>int* p = pointer.get();</code><ul>
+<li>常用于<strong>对接 C 语言 &#x2F; 操作系统 &#x2F; 老库接口</strong>，它们不认识智能指针，只能传裸指针；</li>
+<li>向只临时借用、不参与生命周期管理的函数传参（避免无意义的原子计数开销）。</li>
+<li><strong>使用 <code>.get()</code> 的三条红线</strong>：<ol>
+<li>❌ 绝不能对 <code>get()</code> 返回的裸指针手动 <code>delete</code> 或 <code>free</code>（Double Free &#x2F; 非法指针崩溃）；</li>
+<li>❌ 绝不能拿 <code>get()</code> 返回的裸指针再构造新的 <code>shared_ptr</code>（会新建第二个控制块）；</li>
+<li>❌ 绝不能长期保存或跨线程传递该裸指针，防止原 <code>shared_ptr</code> 销毁后悬空。</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>放弃当前管理的对象并使强引用计数减 1：<code>pointer2.reset();</code><ul>
+<li><code>reset()</code> 可以带参数，且<strong>参数必须是裸指针</strong>（不能传另一个 <code>shared_ptr</code>，共享另一个应直接用 <code>sp = sp2;</code>），表示放弃旧对象并接管新对象，如 <code>sp.reset(new int(30));</code>。</li>
+</ul>
+</li>
+<li>查看当前对象的强引用计数：<code>auto count = ptr.use_count();</code>（返回类型为 <code>long</code>；多线程下仅为近似快照，<strong>只用于调试日志，不要用于并发业务逻辑判断</strong>）。</li>
+</ol>
+<h4 id="std-make-shared-的优缺点（面试高频）"><a href="#std-make-shared-的优缺点（面试高频）" class="headerlink" title="std::make_shared 的优缺点（面试高频）"></a><code>std::make_shared</code> 的优缺点（面试高频）</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">方式 1：std::shared_ptr&lt;Foo&gt; sp(new Foo());  —— 2 次独立堆分配</span><br><span class="line">  堆块 A: [ Foo 对象 ]</span><br><span class="line">  堆块 B: [ Control Block ]</span><br><span class="line"></span><br><span class="line">方式 2：auto sp = std::make_shared&lt;Foo&gt;();   —— 1 次合并堆分配</span><br><span class="line">  一整块堆内存: [ Control Block | Foo 对象 ]</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>优点</strong>：<ol>
+<li>将对象和控制块合并为<strong>一次堆分配</strong>（省去一次 <code>malloc</code> 开销，且两者内存相邻，CPU Cache 局部性更好）；</li>
+<li>异常安全，且代码更简洁。</li>
+</ol>
+</li>
+<li><strong>缺点</strong>：<ol>
+<li><strong>内存延迟释放</strong>：因为对象和控制块焊死在同一块堆内存中，即使强引用计数归 0、<code>Foo</code> 已被析构，<strong>只要还有 <code>weak_ptr</code> 存活，控制块就不能释放，导致整块大对象的内存也无法立刻归还给操作系统</strong>（必须等弱引用也归 0 才一次性 <code>free</code>）；</li>
+<li>不支持指定自定义删除器，也无法直接调用类的私有&#x2F;受保护构造函数。</li>
+</ol>
+</li>
+</ul>
+<h4 id="std-shared-ptr-的线程安全边界"><a href="#std-shared-ptr-的线程安全边界" class="headerlink" title="std::shared_ptr 的线程安全边界"></a><code>std::shared_ptr</code> 的线程安全边界</h4><p>必须严格区分以下三种情况：</p>
+<ul>
+<li>✅ <strong>线程安全</strong>：多个线程各自持有指向同一对象的<strong>不同 <code>shared_ptr</code> 副本</strong>，并发进行拷贝、赋值或析构——因为控制块里的引用计数增减是<strong>原子操作</strong>；</li>
+<li>❌ <strong>非线程安全（1）</strong>：多个线程并发读写它们共同指向的<strong>目标对象 <code>*sp</code></strong>——智能指针不保证目标对象本身的安全，必须额外加锁（如 <code>std::mutex</code>）；</li>
+<li>❌ <strong>非线程安全（2）</strong>：多个线程并发修改&#x2F;读写<strong>同一个 <code>shared_ptr</code> 变量本身</strong>（例如线程 A 读 <code>sp</code>，线程 B 执行 <code>sp.reset(...)</code>）——因为 <code>shared_ptr</code> 内部包含 <code>ptr_</code> 和 <code>ctrl_</code> 两个指针，整体修改不是原子的，必须加锁保护。</li>
+</ul>
+<hr>
+<h3 id="std-weak-ptr"><a href="#std-weak-ptr" class="headerlink" title="std::weak_ptr"></a><code>std::weak_ptr</code></h3><p>如果仔细思考 <code>std::shared_ptr</code> 就会发现依然存在着<strong>循环引用</strong>导致资源无法释放的问题。看下面这个例子：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">A</span>;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">B</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">A</span> &#123;</span><br><span class="line">    std::shared_ptr&lt;B&gt; pointer;</span><br><span class="line">    ~<span class="built_in">A</span>() &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;A 被销毁&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">B</span> &#123;</span><br><span class="line">    std::shared_ptr&lt;A&gt; pointer;</span><br><span class="line">    ~<span class="built_in">B</span>() &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;B 被销毁&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">auto</span> a = std::<span class="built_in">make_shared</span>&lt;A&gt;();</span><br><span class="line">    <span class="keyword">auto</span> b = std::<span class="built_in">make_shared</span>&lt;B&gt;();</span><br><span class="line">    a-&gt;pointer = b;</span><br><span class="line">    b-&gt;pointer = a;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>运行结果是 A 和 B 都不会被销毁，这是因为 <code>a</code>、<code>b</code> 内部的 <code>pointer</code> 同时又相互强引用了对方，使得 <code>a</code>、<code>b</code> 的强引用计数均变为了 2。离开作用域时，栈上的 <code>a</code>、<code>b</code> 被析构，只能使两者的强引用计数各自减 1 变成 1，引用计数永不为 0，而外部已经没有办法访问这两块内存，从而造成内存泄漏：</p>
+<img src="CH3 RAII与智能指针/pointers1.png" alt="图 5.1" style="zoom: 67%;" />
+
+<p>解决这个问题的办法就是使用弱引用指针 <code>std::weak_ptr</code>（相比较而言 <code>std::shared_ptr</code> 就是强引用）。<code>std::weak_ptr</code> <strong>不增加强引用计数，只会增加控制块中的弱引用计数</strong>，从而不阻止对象销毁。只需把其中一方（例如 <code>B::pointer</code>）改为 <code>std::weak_ptr&lt;A&gt;</code> 即可打破循环引用：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">B</span> &#123;</span><br><span class="line">    std::weak_ptr&lt;A&gt; pointer; <span class="comment">// 改为 weak_ptr，不增加 A 的强引用计数</span></span><br><span class="line">    ~<span class="built_in">B</span>() &#123;</span><br><span class="line">        std::cout &lt;&lt; <span class="string">&quot;B 被销毁&quot;</span> &lt;&lt; std::endl;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>改用弱引用后，最终的释放流程如下图所示：</p>
+<img src="CH3 RAII与智能指针/pointers2.png" alt="图 5.2" style="zoom:67%;" />
+
+<p>在上图中，离开作用域时 <code>a</code> 的强引用计数归 0 被销毁，连带销毁 <code>a-&gt;pointer</code> 使 <code>b</code> 的强引用计数也归 0，因此 <code>A</code> 和 <code>B</code> 都能正常释放。</p>
+<h4 id="weak-ptr-的安全访问方式（lock-vs-expired-）"><a href="#weak-ptr-的安全访问方式（lock-vs-expired-）" class="headerlink" title="weak_ptr 的安全访问方式（lock() vs expired()）"></a><code>weak_ptr</code> 的安全访问方式（<code>lock()</code> vs <code>expired()</code>）</h4><p><code>std::weak_ptr</code> 没有 <code>*</code> 和 <code>-&gt;</code> 运算符，<strong>不能直接操作目标对象</strong>。常用方法有两个：</p>
+<ul>
+<li><code>expired()</code>：判断目标对象是否已被释放（已释放返回 <code>true</code>，未释放返回 <code>false</code>）；</li>
+<li><code>lock()</code>：如果目标对象仍存活，<strong>原子地提升并返回一个指向该对象的 <code>std::shared_ptr</code></strong>（强引用计数 +1，确保使用期间对象不会被释放）；否则返回<strong>一个空的 <code>std::shared_ptr</code></strong>。</li>
+</ul>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">std::weak_ptr&lt;<span class="type">int</span>&gt; wp = sp;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ✅ 推荐的标准写法：直接调用 lock() 并判空（单线程、多线程都安全）</span></span><br><span class="line"><span class="keyword">if</span> (<span class="keyword">auto</span> locked = wp.<span class="built_in">lock</span>()) &#123;</span><br><span class="line">    std::cout &lt;&lt; *locked &lt;&lt; <span class="string">&#x27;\n&#x27;</span>; <span class="comment">// locked 存活期间，对象保证不会被销毁</span></span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;对象已释放\n&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>并发避坑</strong>：多线程环境下<strong>绝对不要</strong>写成 <code>if (!wp.expired()) { /* 再去访问 */ }</code>！因为在判断完 <code>expired()</code> 返回 <code>false</code> 之后、真正访问对象之前，另一个线程可能刚好把最后一个 <code>shared_ptr</code> 销毁了（Check-Then-Act 竞态）。<strong>永远直接用 <code>if (auto locked = wp.lock())</code>！</strong></p>
+</blockquote>
+<hr>
+<h2 id="三大智能指针速查对比"><a href="#三大智能指针速查对比" class="headerlink" title="三大智能指针速查对比"></a>三大智能指针速查对比</h2><table>
+<thead>
+<tr>
+<th align="left">特性</th>
+<th align="left"><code>std::unique_ptr</code></th>
+<th align="left"><code>std::shared_ptr</code></th>
+<th align="left"><code>std::weak_ptr</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>所有权模型</strong></td>
+<td align="left">独占所有权（唯一拥有者）</td>
+<td align="left">共享所有权（强引用计数）</td>
+<td align="left">弱引用观察者（无所有权）</td>
+</tr>
+<tr>
+<td align="left"><strong>64 位默认大小</strong></td>
+<td align="left"><strong>8 字节</strong>（与裸指针相同）</td>
+<td align="left"><strong>16 字节</strong>（对象指针 + 控制块指针）</td>
+<td align="left"><strong>16 字节</strong>（对象指针 + 控制块指针）</td>
+</tr>
+<tr>
+<td align="left"><strong>拷贝 &#x2F; 移动</strong></td>
+<td align="left">❌ 禁止拷贝 &#x2F; ✅ 允许移动</td>
+<td align="left">✅ 允许拷贝（计数 +1）&#x2F; ✅ 移动（计数不变）</td>
+<td align="left">✅ 允许拷贝 &#x2F; ✅ 允许移动</td>
+</tr>
+<tr>
+<td align="left"><strong>推荐创建方式</strong></td>
+<td align="left"><code>std::make_unique&lt;T&gt;(...)</code></td>
+<td align="left"><code>std::make_shared&lt;T&gt;(...)</code></td>
+<td align="left">从已有 <code>shared_ptr</code> &#x2F; <code>weak_ptr</code> 构造</td>
+</tr>
+<tr>
+<td align="left"><strong>自定义删除器位置</strong></td>
+<td align="left">模板参数类型的一部分</td>
+<td align="left">存放在控制块中（不影响类型）</td>
+<td align="left">无（依赖控制块）</td>
+</tr>
+<tr>
+<td align="left"><strong>能否直接解引用</strong></td>
+<td align="left">✅ 可以（<code>*</code> &#x2F; <code>-&gt;</code>）</td>
+<td align="left">✅ 可以（<code>*</code> &#x2F; <code>-&gt;</code>）</td>
+<td align="left">❌ 不行，必须先调用 <code>lock()</code></td>
+</tr>
+<tr>
+<td align="left"><strong>典型使用场景</strong></td>
+<td align="left"><strong>默认首选</strong>、工厂返回值、独占资源管理</td>
+<td align="left">多处共享生命周期（如多线程异步任务）</td>
+<td align="left">打破循环引用、缓存观察者、回调防悬空</td>
+</tr>
+</tbody></table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io">Alex Yuan</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/">https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://pink-demon.github.io" target="_blank">Welcome to Alex's blog!</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/IMG_20261126_233659.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/11/28/hello-world/" title="Hello World"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Hello World</div></div><div class="info-2"><div class="info-item-1">Welcome to Hexo! This is your very first post. Check documentation for more info. If you get any problems when using Hexo, you can find the answer in troubleshooting or you can ask me on GitHub. Quick StartCreate a new post1$ hexo new &quot;My New Post&quot;  More info: Writing Run server1$ hexo server  More info: Server Generate static files1$ hexo generate  More info: Generating Deploy to remote sites1$ hexo deploy  More info: Deployment </div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/IMG_20261126_233659.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Alex Yuan</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/pink-demon"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#RAII"><span class="toc-number">1.</span> <span class="toc-text">RAII</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88"><span class="toc-number">2.</span> <span class="toc-text">智能指针</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#std-unique-ptr"><span class="toc-number">2.1.</span> <span class="toc-text">std::unique_ptr</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95%E4%B8%8E-std-make-unique"><span class="toc-number">2.1.1.</span> <span class="toc-text">基本用法与 std::make_unique</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A7%BB%E5%8A%A8%E6%89%80%E6%9C%89%E6%9D%83%E4%B8%8E%E5%B8%B8%E7%94%A8%E6%88%90%E5%91%98%E5%87%BD%E6%95%B0"><span class="toc-number">2.1.2.</span> <span class="toc-text">移动所有权与常用成员函数</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%88%A0%E9%99%A4%E5%99%A8%EF%BC%88Custom-Deleter%EF%BC%89"><span class="toc-number">2.1.3.</span> <span class="toc-text">自定义删除器（Custom Deleter）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#std-shared-ptr"><span class="toc-number">2.2.</span> <span class="toc-text">std::shared_ptr</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95%E4%B8%8E-get-%E7%BA%A2%E7%BA%BF"><span class="toc-number">2.2.1.</span> <span class="toc-text">基本用法与 .get() 红线</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#std-make-shared-%E7%9A%84%E4%BC%98%E7%BC%BA%E7%82%B9%EF%BC%88%E9%9D%A2%E8%AF%95%E9%AB%98%E9%A2%91%EF%BC%89"><span class="toc-number">2.2.2.</span> <span class="toc-text">std::make_shared 的优缺点（面试高频）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#std-shared-ptr-%E7%9A%84%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C"><span class="toc-number">2.2.3.</span> <span class="toc-text">std::shared_ptr 的线程安全边界</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#std-weak-ptr"><span class="toc-number">2.3.</span> <span class="toc-text">std::weak_ptr</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#weak-ptr-%E7%9A%84%E5%AE%89%E5%85%A8%E8%AE%BF%E9%97%AE%E6%96%B9%E5%BC%8F%EF%BC%88lock-vs-expired-%EF%BC%89"><span class="toc-number">2.3.1.</span> <span class="toc-text">weak_ptr 的安全访问方式（lock() vs expired()）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E5%A4%A7%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88%E9%80%9F%E6%9F%A5%E5%AF%B9%E6%AF%94"><span class="toc-number">3.</span> <span class="toc-text">三大智能指针速查对比</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/" title="CH3 RAII与智能指针">CH3 RAII与智能指针</a><time datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/hello-world/" title="Hello World">Hello World</a><time datetime="2026-11-28T11:47:36.720Z" title="发表于 2026-11-28 11:47:36">2026-11-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/27/CH2%20%E7%8E%B0%E4%BB%A3C++%E6%A0%B8%E5%BF%83%E8%AF%AD%E6%B3%95%E4%B8%8E%E9%9B%B6%E6%8B%B7%E8%B4%9D%E8%A7%86%E5%9B%BE/" title="CH2 现代C++核心语法与零拷贝视图">CH2 现代C++核心语法与零拷贝视图</a><time datetime="2026-11-27T13:00:00.000Z" title="发表于 2026-11-27 13:00:00">2026-11-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/26/CH1%20CMake%E5%85%A5%E9%97%A8%E4%B8%8EGoogleTest/" title="CH1 CMake入门与GoogleTest">CH1 CMake入门与GoogleTest</a><time datetime="2026-11-26T23:25:00.000Z" title="发表于 2026-11-26 23:25:00">2026-11-26</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Alex Yuan</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
