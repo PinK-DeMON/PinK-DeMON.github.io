@@ -7,7 +7,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp">
 <meta property="article:published_time" content="2026-11-28T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-30T05:22:32.844Z">
+<meta property="article:modified_time" content="2026-11-30T14:20:52.032Z">
 <meta property="article:author" content="Alex Yuan">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp"><script type="application/ld+json">{
@@ -17,7 +17,7 @@
   "url": "https://pink-demon.github.io/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/",
   "image": "https://pink-demon.github.io/img/IMG_20261126_233659.webp",
   "datePublished": "2026-11-28T16:00:00.000Z",
-  "dateModified": "2026-11-30T05:22:32.844Z",
+  "dateModified": "2026-11-30T14:20:52.032Z",
   "author": [
     {
       "@type": "Person",
@@ -204,7 +204,7 @@
   isHighlightShrink: false,
   isToc: true,
   pageType: 'post'
-}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH3 RAII与智能指针</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH3 RAII与智能指针</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-30T05:22:32.844Z" title="更新于 2026-11-30 05:22:32">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="RAII"><a href="#RAII" class="headerlink" title="RAII"></a>RAII</h2><p><strong>RAII 哲学（Resource Acquisition Is Initialization，资源获取即初始化）</strong>：</p>
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH3 RAII与智能指针</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH3 RAII与智能指针</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-30T14:20:52.032Z" title="更新于 2026-11-30 14:20:52">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="RAII"><a href="#RAII" class="headerlink" title="RAII"></a>RAII</h2><p><strong>RAII 哲学（Resource Acquisition Is Initialization，资源获取即初始化）</strong>：</p>
 <ul>
 <li>核心思想：把资源（堆内存、互斥锁、Linux 文件描述符 <code>fd</code>、文件句柄）的生命周期绑定到<strong>栈对象的生命周期</strong>上——构造时获取，析构时自动释放。</li>
 <li>无论函数是正常返回、中途 <code>return</code> 还是抛异常，栈展开都会保证析构函数必然执行，彻底杜绝资源泄漏。</li>
