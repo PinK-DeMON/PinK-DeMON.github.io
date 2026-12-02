@@ -1,13 +1,13 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>CH6 C++17多线程同步基础与TSan（1） | Welcome to Alex's blog!</title><meta name="author" content="Alex Yuan"><meta name="copyright" content="Alex Yuan"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="多线程同步基础（上）C++ 时钟（&lt;chrono&gt;）核心抽象与常用 API&lt;chrono&gt; 是 C++11 引入的强类型时间库，所有 API 均围绕 时间段（duration）、时钟（clock）、时间点（time_point） 三个核心抽象展开。  时间段（duration）：表示一段相对时长。 常用预定义类型：std::chrono::nanoseconds、std::">
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>CH6 C++17多线程同步基础与TSan（1） | Welcome to Alex's blog!</title><meta name="author" content="Alex Yuan"><meta name="copyright" content="Alex Yuan"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="多线程同步基础（上） C++ 时钟（&lt;chrono&gt;） 核心抽象与常用 API &lt;chrono&gt; 是 C++11 引入的强类型时间库，所有 API 均围绕 时间段（duration）、时钟（clock）、时间点（time_point） 三个核心抽象展开。  时间段（duration）：表示一段相对时长。  常用预定义类型：std::chrono::nanoseconds、s">
 <meta property="og:type" content="article">
 <meta property="og:title" content="CH6 C++17多线程同步基础与TSan（1）">
 <meta property="og:url" content="https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/index.html">
 <meta property="og:site_name" content="Welcome to Alex&#39;s blog!">
-<meta property="og:description" content="多线程同步基础（上）C++ 时钟（&lt;chrono&gt;）核心抽象与常用 API&lt;chrono&gt; 是 C++11 引入的强类型时间库，所有 API 均围绕 时间段（duration）、时钟（clock）、时间点（time_point） 三个核心抽象展开。  时间段（duration）：表示一段相对时长。 常用预定义类型：std::chrono::nanoseconds、std::">
+<meta property="og:description" content="多线程同步基础（上） C++ 时钟（&lt;chrono&gt;） 核心抽象与常用 API &lt;chrono&gt; 是 C++11 引入的强类型时间库，所有 API 均围绕 时间段（duration）、时钟（clock）、时间点（time_point） 三个核心抽象展开。  时间段（duration）：表示一段相对时长。  常用预定义类型：std::chrono::nanoseconds、s">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp">
 <meta property="article:published_time" content="2026-12-01T12:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-02T15:40:45.225Z">
+<meta property="article:modified_time" content="2026-12-02T16:04:37.111Z">
 <meta property="article:author" content="Alex Yuan">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp"><script type="application/ld+json">{
@@ -17,7 +17,7 @@
   "url": "https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/",
   "image": "https://pink-demon.github.io/img/IMG_20261126_233659.webp",
   "datePublished": "2026-12-01T12:00:00.000Z",
-  "dateModified": "2026-12-02T15:40:45.225Z",
+  "dateModified": "2026-12-02T16:04:37.111Z",
   "author": [
     {
       "@type": "Person",
@@ -204,11 +204,16 @@
   isHighlightShrink: false,
   isToc: true,
   pageType: 'post'
-}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH6 C++17多线程同步基础与TSan（1）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH6 C++17多线程同步基础与TSan（1）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 12:00:00">2026-12-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-02T15:40:45.225Z" title="更新于 2026-12-02 15:40:45">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="多线程同步基础（上）"><a href="#多线程同步基础（上）" class="headerlink" title="多线程同步基础（上）"></a>多线程同步基础（上）</h2><h3 id="C-时钟（）"><a href="#C-时钟（）" class="headerlink" title="C++ 时钟（&lt;chrono&gt;）"></a>C++ 时钟（<code>&lt;chrono&gt;</code>）</h3><h4 id="核心抽象与常用-API"><a href="#核心抽象与常用-API" class="headerlink" title="核心抽象与常用 API"></a>核心抽象与常用 API</h4><p><code>&lt;chrono&gt;</code> 是 C++11 引入的强类型时间库，所有 API 均围绕 <strong>时间段（<code>duration</code>）</strong>、<strong>时钟（<code>clock</code>）</strong>、<strong>时间点（<code>time_point</code>）</strong> 三个核心抽象展开。</p>
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH6 C++17多线程同步基础与TSan（1）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH6 C++17多线程同步基础与TSan（1）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 12:00:00">2026-12-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-02T16:04:37.111Z" title="更新于 2026-12-02 16:04:37">2026-12-02</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="多线程同步基础（上）">多线程同步基础（上）</h2>
+<h3 id="C-时钟（-chrono-）">C++ 时钟（<code>&lt;chrono&gt;</code>）</h3>
+<h4 id="核心抽象与常用-API">核心抽象与常用 API</h4>
+<p><code>&lt;chrono&gt;</code> 是 C++11 引入的强类型时间库，所有 API 均围绕 <strong>时间段（<code>duration</code>）</strong>、<strong>时钟（<code>clock</code>）</strong>、<strong>时间点（<code>time_point</code>）</strong> 三个核心抽象展开。</p>
 <ul>
-<li><strong>时间段（<code>duration</code>）</strong>：表示一段相对时长。<ul>
+<li><strong>时间段（<code>duration</code>）</strong>：表示一段相对时长。
+<ul>
 <li>常用预定义类型：<code>std::chrono::nanoseconds</code>、<code>std::chrono::microseconds</code>、<code>std::chrono::milliseconds</code>、<code>std::chrono::seconds</code>、<code>std::chrono::minutes</code>、<code>std::chrono::hours</code>。</li>
-<li>常用操作：<ul>
+<li>常用操作：
+<ul>
 <li><strong>时间字面量（C++14）</strong>：引入 <code>using namespace std::chrono_literals;</code> 后可直接书写 <code>10ns</code>、<code>100ms</code>、<code>2s</code> 等字面量；</li>
 <li><strong>提取底层数值</strong>：<code>d.count()</code> 返回该时间段对应的整数或浮点数值；</li>
 <li><strong>精度转换</strong>：向<strong>更粗精度</strong>转换（存在截断，如 <code>nanoseconds</code> 转 <code>milliseconds</code>）必须显式使用 <code>std::chrono::duration_cast&lt;目标单位&gt;(d)</code>；向更细精度（如 <code>seconds</code> 转 <code>milliseconds</code>）或浮点表示（如 <code>std::chrono::duration&lt;double, std::milli&gt;</code>）转换支持隐式转换，无需 <code>duration_cast</code>。</li>
@@ -216,123 +221,143 @@
 </li>
 </ul>
 </li>
-<li><strong>时钟（<code>clock</code>）</strong>：提供静态成员函数 <code>now()</code> 获取当前时间点，工程中主要区分两种时钟：<ul>
+<li><strong>时钟（<code>clock</code>）</strong>：提供静态成员函数 <code>now()</code> 获取当前时间点，工程中主要区分两种时钟：
+<ul>
 <li><strong><code>std::chrono::steady_clock</code>（单调时钟）</strong>：严格单调递增，不受系统 NTP 校时或人工修改系统时间影响。<strong>所有耗时统计、TTL 过期判定、线程超时等待均应使用 <code>steady_clock</code></strong>。</li>
 <li><strong><code>std::chrono::system_clock</code>（系统挂钟）</strong>：表示现实世界的系统日历时间（可转换为 <code>std::time_t</code>），可能因系统校时发生前后跳变。<strong>仅用于日志时间戳或获取日历时间，不应用于耗时测量或 TTL 判定</strong>。</li>
 </ul>
 </li>
-<li><strong>时间点（<code>time_point</code>）</strong>：绑定于特定时钟的某一时刻，类型为 <code>Clock::time_point</code>（如 <code>std::chrono::steady_clock::time_point</code>）。支持与 <code>duration</code> 进行类型安全的运算与比较：<ul>
+<li><strong>时间点（<code>time_point</code>）</strong>：绑定于特定时钟的某一时刻，类型为 <code>Clock::time_point</code>（如 <code>std::chrono::steady_clock::time_point</code>）。支持与 <code>duration</code> 进行类型安全的运算与比较：
+<ul>
 <li><code>time_point + duration</code> -&gt; 新的 <code>time_point</code>（计算未来截止时刻）；</li>
 <li><code>time_point2 - time_point1</code> -&gt; <code>duration</code>（计算两时刻之间的时间差）；</li>
-<li><code>tp1 &lt; tp2</code> &#x2F; <code>tp1 &gt;= tp2</code>（直接比较先后）。</li>
+<li><code>tp1 &lt; tp2</code> / <code>tp1 &gt;= tp2</code>（直接比较先后）。</li>
 </ul>
 </li>
 </ul>
-<h4 id="高频工程场景用法"><a href="#高频工程场景用法" class="headerlink" title="高频工程场景用法"></a>高频工程场景用法</h4><ol>
-<li><p>测量代码执行耗时（如压测统计延迟）</p>
+<h4 id="高频工程场景用法">高频工程场景用法</h4>
+<ol>
+<li>
+<p>测量代码执行耗时（如压测统计延迟）</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;chrono&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> start = std::chrono::steady_clock::<span class="built_in">now</span>();</span><br><span class="line"><span class="comment">// ... 待测逻辑 ...</span></span><br><span class="line"><span class="keyword">auto</span> end = std::chrono::steady_clock::<span class="built_in">now</span>();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 整数微秒（向下截断，需 duration_cast）</span></span><br><span class="line"><span class="keyword">auto</span> cost_us = std::chrono::<span class="built_in">duration_cast</span>&lt;std::chrono::microseconds&gt;(end - start).<span class="built_in">count</span>();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 浮点毫秒（保留小数，直接构造浮点 duration）</span></span><br><span class="line"><span class="type">double</span> cost_ms = std::chrono::<span class="built_in">duration</span>&lt;<span class="type">double</span>, std::milli&gt;(end - start).<span class="built_in">count</span>();</span><br></pre></td></tr></table></figure>
 </li>
-<li><p>多线程休眠与超时等待（配合 <code>&lt;thread&gt;</code> &#x2F; <code>&lt;condition_variable&gt;</code>）</p>
+<li>
+<p>多线程休眠与超时等待（配合 <code>&lt;thread&gt;</code> / <code>&lt;condition_variable&gt;</code>）</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;chrono&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std::chrono_literals;</span><br><span class="line"></span><br><span class="line">std::this_thread::<span class="built_in">sleep_for</span>(<span class="number">50</span>ms); <span class="comment">// 休眠相对时长 50 毫秒</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">auto</span> deadline = std::chrono::steady_clock::<span class="built_in">now</span>() + <span class="number">200</span>ms;</span><br><span class="line">std::this_thread::<span class="built_in">sleep_until</span>(deadline); <span class="comment">// 休眠至指定单调时间点</span></span><br></pre></td></tr></table></figure>
 </li>
-<li><p>计算与判断缓存 TTL 过期</p>
+<li>
+<p>计算与判断缓存 TTL 过期</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Clock = std::chrono::steady_clock;</span><br><span class="line"></span><br><span class="line"><span class="type">int64_t</span> ttl_ms = <span class="number">5000</span>;</span><br><span class="line">Clock::time_point expire_at = Clock::<span class="built_in">now</span>() + std::chrono::<span class="built_in">milliseconds</span>(ttl_ms);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 访问时检查是否已过期</span></span><br><span class="line"><span class="keyword">if</span> (Clock::<span class="built_in">now</span>() &gt;= expire_at) &#123;</span><br><span class="line">    <span class="comment">// 已过期处理</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 </li>
-<li><p>获取当前 Unix 时间戳（用于日志输出）</p>
-<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> now = std::chrono::system_clock::<span class="built_in">now</span>();</span><br><span class="line">std::<span class="type">time_t</span> unix_sec = std::chrono::system_clock::<span class="built_in">to_time_t</span>(now); <span class="comment">// 秒级时间戳</span></span><br></pre></td></tr></table></figure></li>
+<li>
+<p>获取当前 Unix 时间戳（用于日志输出）</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> now = std::chrono::system_clock::<span class="built_in">now</span>();</span><br><span class="line">std::<span class="type">time_t</span> unix_sec = std::chrono::system_clock::<span class="built_in">to_time_t</span>(now); <span class="comment">// 秒级时间戳</span></span><br></pre></td></tr></table></figure>
+</li>
 </ol>
 <hr>
-<h3 id="线程（std-thread-与-std-jthread）"><a href="#线程（std-thread-与-std-jthread）" class="headerlink" title="线程（std::thread 与 std::jthread）"></a>线程（<code>std::thread</code> 与 <code>std::jthread</code>）</h3><h4 id="基本概念"><a href="#基本概念" class="headerlink" title="基本概念"></a>基本概念</h4><p>在操作系统中，一个运行中的程序是<strong>进程</strong>（拥有独立的虚拟地址空间和文件描述符表）；<strong>线程</strong>是操作系统调度的基本执行单元。同一进程内的多个线程<strong>共享堆内存、全局&#x2F;静态变量和文件描述符</strong>，但每个线程拥有各自<strong>独立的调用栈（Stack）与寄存器上下文</strong>。</p>
+<h3 id="线程（std-thread-与-std-jthread）">线程（<code>std::thread</code> 与 <code>std::jthread</code>）</h3>
+<h4 id="基本概念">基本概念</h4>
+<p>在操作系统中，一个运行中的程序是<strong>进程</strong>（拥有独立的虚拟地址空间和文件描述符表）；<strong>线程</strong>是操作系统调度的基本执行单元。同一进程内的多个线程<strong>共享堆内存、全局/静态变量和文件描述符</strong>，但每个线程拥有各自<strong>独立的调用栈（Stack）与寄存器上下文</strong>。</p>
 <p><code>std::thread</code>（C++11 引入，头文件 <code>&lt;thread&gt;</code>）是标准库对操作系统原生线程句柄的轻量级跨平台封装（64 位 Linux 下通常仅占 8 字节，内部封装 <code>pthread_t</code>）：</p>
 <ul>
 <li>在 Linux 下底层调用 POSIX 线程库（<code>pthread_create</code>、<code>pthread_join</code>、<code>pthread_detach</code>）；Windows + MSVC 下调用 Win32 线程 API；</li>
 <li><strong>构造即启动</strong>：只要构造一个传入了可调用目标的 <code>std::thread</code> 对象，操作系统即会立即创建并启动新线程与当前线程并发执行（无需额外调用类似 <code>.start()</code> 的方法）。</li>
 </ul>
-<h4 id="编译与链接：线程库配置"><a href="#编译与链接：线程库配置" class="headerlink" title="编译与链接：线程库配置"></a>编译与链接：线程库配置</h4><p><code>std::thread</code> 的底层实现依赖平台线程库。在较旧的 Linux 发行版或未合并 <code>libpthread</code> 的环境下，仅 <code>#include &lt;thread&gt;</code> 而未链接线程库会在<strong>链接期</strong>报错：</p>
+<h4 id="编译与链接：线程库配置">编译与链接：线程库配置</h4>
+<p><code>std::thread</code> 的底层实现依赖平台线程库。在较旧的 Linux 发行版或未合并 <code>libpthread</code> 的环境下，仅 <code>#include &lt;thread&gt;</code> 而未链接线程库会在<strong>链接期</strong>报错：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">main.cpp:(.text+0x32b): undefined reference to `pthread_create&#x27;</span><br><span class="line">collect2: error: ld returned 1 exit status</span><br></pre></td></tr></table></figure>
-
 <p>在 CMake 中应通过标准的 <code>Threads</code> 模块配置，不要硬编码 <code>-lpthread</code>：</p>
 <figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">find_package</span>(Threads REQUIRED)                      <span class="comment"># 探测平台线程库（pthread / Win32）</span></span><br><span class="line"><span class="keyword">add_executable</span>(app main.cpp)</span><br><span class="line"><span class="keyword">target_link_libraries</span>(app PRIVATE Threads::Threads) <span class="comment"># 自动附加平台所需的编译与链接选项</span></span><br></pre></td></tr></table></figure>
-
 <p>工程配置注意事项：</p>
 <ul>
-<li><strong><code>Threads::Threads</code> 是导入目标（Imported Target，CMake ≥ 3.1）</strong>：在 GCC&#x2F;Clang 下它会自动同时附加编译期与链接期所需的 <code>-pthread</code> 参数（提供线程安全代码生成与 <code>-D_REENTRANT</code> 等编译期宏定义）；而直接手写 <code>-lpthread</code> 仅参与链接阶段，缺失编译期选项。</li>
-<li><strong>glibc &gt;&#x3D; 2.34 的环境差异</strong>：自 glibc 2.34（如 Ubuntu 22.04+ &#x2F; WSL2）起，<code>libpthread</code> 已被合并进主 C 库 <code>libc.so.6</code>，因此不显式链接在本地也可能通过编译。为保证在旧环境、跨平台或 CI 容器中正常构建，仍应显式链接 <code>Threads::Threads</code>。</li>
+<li><strong><code>Threads::Threads</code> 是导入目标（Imported Target，CMake ≥ 3.1）</strong>：在 GCC/Clang 下它会自动同时附加编译期与链接期所需的 <code>-pthread</code> 参数（提供线程安全代码生成与 <code>-D_REENTRANT</code> 等编译期宏定义）；而直接手写 <code>-lpthread</code> 仅参与链接阶段，缺失编译期选项。</li>
+<li><strong>glibc &gt;= 2.34 的环境差异</strong>：自 glibc 2.34（如 Ubuntu 22.04+ / WSL2）起，<code>libpthread</code> 已被合并进主 C 库 <code>libc.so.6</code>，因此不显式链接在本地也可能通过编译。为保证在旧环境、跨平台或 CI 容器中正常构建，仍应显式链接 <code>Threads::Threads</code>。</li>
 <li><strong>依赖传递性</strong>：若多线程代码封装在静态库或纯头文件库中，需使用 <code>PUBLIC</code> 或 <code>INTERFACE</code> 链接 <code>Threads::Threads</code>，确保依赖该库的可执行目标能继承线程库配置。</li>
 </ul>
-<h4 id="常用-API"><a href="#常用-API" class="headerlink" title="常用 API"></a>常用 API</h4><ol>
-<li><p>线程的 3 种创建方式</p>
+<h4 id="常用-API">常用 API</h4>
+<ol>
+<li>
+<p>线程的 3 种创建方式</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">work</span><span class="params">(<span class="type">int</span> id, <span class="type">int</span> count)</span> </span>&#123;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;worker &quot;</span> &lt;&lt; id &lt;&lt; <span class="string">&quot;, count=&quot;</span> &lt;&lt; count &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">Worker</span> &#123;</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">run</span><span class="params">(<span class="type">int</span> x)</span> </span>&#123; std::cout &lt;&lt; <span class="string">&quot;member x=&quot;</span> &lt;&lt; x &lt;&lt; <span class="string">&#x27;\n&#x27;</span>; &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="comment">// 方式 1：传入普通函数及参数</span></span><br><span class="line">    <span class="function">std::thread <span class="title">t1</span><span class="params">(work, <span class="number">1</span>, <span class="number">100</span>)</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 方式 2：传入 Lambda 表达式</span></span><br><span class="line">    <span class="function">std::thread <span class="title">t2</span><span class="params">([] &#123;</span></span></span><br><span class="line"><span class="params"><span class="function">        std::cout &lt;&lt; <span class="string">&quot;lambda thread\n&quot;</span>;</span></span></span><br><span class="line"><span class="params"><span class="function">    &#125;)</span></span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 方式 3：传入类成员函数（第 2 个参数用于绑定 this：传 &amp;w 或 std::ref(w) 绑定原对象；直接传 w 会触发值拷贝）</span></span><br><span class="line">    Worker w;</span><br><span class="line">    <span class="function">std::thread <span class="title">t3</span><span class="params">(&amp;Worker::run, &amp;w, <span class="number">42</span>)</span></span>;</span><br><span class="line"></span><br><span class="line">    t1.<span class="built_in">join</span>();</span><br><span class="line">    t2.<span class="built_in">join</span>();</span><br><span class="line">    t3.<span class="built_in">join</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 </li>
-<li><p>常用成员函数与 <code>std::this_thread</code> 命名空间 API</p>
+<li>
+<p>常用成员函数与 <code>std::this_thread</code> 命名空间 API</p>
 <table>
 <thead>
 <tr>
-<th align="left">API</th>
-<th align="left">作用</th>
+<th style="text-align:left">API</th>
+<th style="text-align:left">作用</th>
 </tr>
 </thead>
-<tbody><tr>
-<td align="left"><code>t.join()</code></td>
-<td align="left">阻塞当前线程，等待子线程执行完毕并回收线程资源</td>
+<tbody>
+<tr>
+<td style="text-align:left"><code>t.join()</code></td>
+<td style="text-align:left">阻塞当前线程，等待子线程执行完毕并回收线程资源</td>
 </tr>
 <tr>
-<td align="left"><code>t.detach()</code></td>
-<td align="left">分离底层线程使其在后台独立运行，切断与 <code>std::thread</code> 对象的关联</td>
+<td style="text-align:left"><code>t.detach()</code></td>
+<td style="text-align:left">分离底层线程使其在后台独立运行，切断与 <code>std::thread</code> 对象的关联</td>
 </tr>
 <tr>
-<td align="left"><code>t.joinable()</code></td>
-<td align="left">返回 <code>bool</code>，判断 <code>t</code> 当前是否关联有效且未汇合&#x2F;未分离的底层线程（默认构造、已 <code>join</code>&#x2F;<code>detach</code> 或已被移动的对象均返回 <code>false</code>）</td>
+<td style="text-align:left"><code>t.joinable()</code></td>
+<td style="text-align:left">返回 <code>bool</code>，判断 <code>t</code> 当前是否关联有效且未汇合/未分离的底层线程（默认构造、已 <code>join</code>/<code>detach</code> 或已被移动的对象均返回 <code>false</code>）</td>
 </tr>
 <tr>
-<td align="left"><code>t.get_id()</code> &#x2F; <code>std::this_thread::get_id()</code></td>
-<td align="left">返回线程唯一标识 <code>std::thread::id</code>（常用于调试与日志记录）</td>
+<td style="text-align:left"><code>t.get_id()</code> / <code>std::this_thread::get_id()</code></td>
+<td style="text-align:left">返回线程唯一标识 <code>std::thread::id</code>（常用于调试与日志记录）</td>
 </tr>
 <tr>
-<td align="left"><code>std::thread::hardware_concurrency()</code></td>
-<td align="left">静态函数，返回硬件支持的并发线程数提示（通常为 CPU 逻辑核心数，无法获取时返回 <code>0</code>，常用于决定线程池默认线程数）</td>
+<td style="text-align:left"><code>std::thread::hardware_concurrency()</code></td>
+<td style="text-align:left">静态函数，返回硬件支持的并发线程数提示（通常为 CPU 逻辑核心数，无法获取时返回 <code>0</code>，常用于决定线程池默认线程数）</td>
 </tr>
 <tr>
-<td align="left"><code>std::this_thread::sleep_for(dur)</code></td>
-<td align="left">使当前线程休眠指定相对时长（配合 <code>&lt;chrono&gt;</code>）</td>
+<td style="text-align:left"><code>std::this_thread::sleep_for(dur)</code></td>
+<td style="text-align:left">使当前线程休眠指定相对时长（配合 <code>&lt;chrono&gt;</code>）</td>
 </tr>
 <tr>
-<td align="left"><code>std::this_thread::sleep_until(tp)</code></td>
-<td align="left">使当前线程休眠至指定单调时间点</td>
+<td style="text-align:left"><code>std::this_thread::sleep_until(tp)</code></td>
+<td style="text-align:left">使当前线程休眠至指定单调时间点</td>
 </tr>
 <tr>
-<td align="left"><code>std::this_thread::yield()</code></td>
-<td align="left">提示操作系统调度器主动让出当前 CPU 时间片（常规阻塞等待应使用条件变量，而非循环 <code>yield</code> 忙等）</td>
+<td style="text-align:left"><code>std::this_thread::yield()</code></td>
+<td style="text-align:left">提示操作系统调度器主动让出当前 CPU 时间片（常规阻塞等待应使用条件变量，而非循环 <code>yield</code> 忙等）</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 </li>
 </ol>
-<h4 id="参数传递：std-ref-与-std-cref"><a href="#参数传递：std-ref-与-std-cref" class="headerlink" title="参数传递：std::ref 与 std::cref"></a>参数传递：<code>std::ref</code> 与 <code>std::cref</code></h4><p>由于新线程的启动和执行是异步的，调用线程可能在子线程读取实参前就退出当前作用域，因此 <strong><code>std::thread</code> 构造函数会对传入的可调用对象及所有实参执行按值拷贝&#x2F;移动（decay copy）</strong>，打包存放在内部堆内存中再传递给新线程入口函数。</p>
+<h4 id="参数传递：std-ref-与-std-cref">参数传递：<code>std::ref</code> 与 <code>std::cref</code></h4>
+<p>由于新线程的启动和执行是异步的，调用线程可能在子线程读取实参前就退出当前作用域，因此 <strong><code>std::thread</code> 构造函数会对传入的可调用对象及所有实参执行按值拷贝/移动（decay copy）</strong>，打包存放在内部堆内存中再传递给新线程入口函数。</p>
 <ul>
 <li>即使目标函数形参声明为左值引用（如 <code>void inc(int&amp; x)</code>），直接写 <code>std::thread t(inc, val);</code> 也会因为试图将内部右值副本绑定到非常量左值引用而<strong>编译失败</strong>；</li>
 <li>必须使用 <code>&lt;functional&gt;</code> 中的 <strong><code>std::ref(val)</code></strong>（或只读引用 <strong><code>std::cref(val)</code></strong>）将其包装为可拷贝的 <code>std::reference_wrapper</code>，进入目标函数后再隐式还原为真实引用：</li>
 </ul>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">increment</span><span class="params">(<span class="type">int</span>&amp; x)</span> </span>&#123; ++x; &#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> val = <span class="number">0</span>;</span><br><span class="line">    <span class="comment">// std::thread t(increment, val);        // 编译报错：无法将内部副本绑定到 int&amp;</span></span><br><span class="line">    <span class="function">std::thread <span class="title">t</span><span class="params">(increment, std::ref(val))</span></span>; <span class="comment">// 正确：通过 reference_wrapper 传递引用</span></span><br><span class="line">    t.<span class="built_in">join</span>();                                <span class="comment">// 必须确保 val 的生命周期长于子线程</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
 <blockquote>
 <p>使用 <code>std::ref</code> 时，调用方必须自行保证被引用对象的生命周期覆盖子线程的执行期（切忌与 <code>detach()</code> 混用）。</p>
 </blockquote>
-<h4 id="所有权与生命周期管理"><a href="#所有权与生命周期管理" class="headerlink" title="所有权与生命周期管理"></a>所有权与生命周期管理</h4><p><code>std::thread</code> 对象内部仅持有一个操作系统线程句柄，它与操作系统线程实体的生命周期相互独立。</p>
+<h4 id="所有权与生命周期管理">所有权与生命周期管理</h4>
+<p><code>std::thread</code> 对象内部仅持有一个操作系统线程句柄，它与操作系统线程实体的生命周期相互独立。</p>
 <ol>
-<li><p><strong>独占所有权（不可拷贝，仅可移动）</strong></p>
+<li>
+<p><strong>独占所有权（不可拷贝，仅可移动）</strong></p>
 <ul>
-<li>与 <code>FdGuard</code> 和 <code>std::unique_ptr</code> 一致，<code>std::thread</code> 独占底层线程句柄：<ul>
+<li>与 <code>FdGuard</code> 和 <code>std::unique_ptr</code> 一致，<code>std::thread</code> 独占底层线程句柄：
+<ul>
 <li>拷贝构造函数与拷贝赋值运算符被显式删除（<code>= delete</code>）；</li>
 <li>支持移动构造与移动赋值（<code>std::move</code>），可存入 <code>std::vector&lt;std::thread&gt;</code> 等容器中集中管理（通过 <code>emplace_back</code> 或 <code>push_back(std::move(t))</code>）。</li>
 </ul>
 </li>
 </ul>
 </li>
-<li><p><strong>析构前的强制约束：<code>join()</code> 与 <code>detach()</code></strong></p>
+<li>
+<p><strong>析构前的强制约束：<code>join()</code> 与 <code>detach()</code></strong></p>
 <ul>
-<li>若 <code>std::thread</code> 对象在析构时仍处于可汇合状态（<code>t.joinable() == true</code>），C++ 标准规定其析构函数将直接调用 <strong><code>std::terminate()</code> 强制终止整个进程</strong>。因此在对象离开作用域前，必须显式调用 <code>join()</code>、<code>detach()</code> 或通过移动转移其所有权：<ul>
+<li>若 <code>std::thread</code> 对象在析构时仍处于可汇合状态（<code>t.joinable() == true</code>），C++ 标准规定其析构函数将直接调用 <strong><code>std::terminate()</code> 强制终止整个进程</strong>。因此在对象离开作用域前，必须显式调用 <code>join()</code>、<code>detach()</code> 或通过移动转移其所有权：
+<ul>
 <li><strong><code>t.join()</code>（汇合等待，工程首选）</strong>：阻塞等待子线程结束并回收资源，调用后 <code>t.joinable()</code> 变为 <code>false</code>。</li>
-<li><strong><code>t.detach()</code>（后台分离，谨慎使用）</strong>：切断对象与底层线程的绑定，<code>t.joinable()</code> 立即变为 <code>false</code>，子线程结束后由运行时库回收资源。其存在以下主要风险：<ol>
+<li><strong><code>t.detach()</code>（后台分离，谨慎使用）</strong>：切断对象与底层线程的绑定，<code>t.joinable()</code> 立即变为 <code>false</code>，子线程结束后由运行时库回收资源。其存在以下主要风险：
+<ol>
 <li><strong>悬空引用（Use-After-Free）</strong>：分离后主线程无法确定子线程的退出时机，若子线程通过指针或引用访问了主线程的局部栈变量或已析构对象，将触发未定义行为；</li>
 <li><strong>进程退出时被强行截断</strong>：<code>main()</code> 返回时进程不会等待任何已分离线程执行完毕，所有未结束的后台线程会被操作系统强制终止，易导致日志或持久化落盘不完整且难以复现；</li>
 <li><strong>丧失管理入口</strong>：分离后 <code>joinable()</code> 为 <code>false</code>，无法再调用 <code>join()</code> 或直接查询结束状态，只能依赖 <code>std::promise</code>、原子计数器等外部同步手段协调退出。因此工程上一般避免使用 <code>detach()</code>，凡是必须执行完毕的任务均应采用显式所有权管理与汇合退出。</li>
@@ -342,21 +367,23 @@
 </li>
 </ul>
 </li>
-<li><p><strong>异步运行时的生命周期管理与 RAII 封装</strong></p>
+<li>
+<p><strong>异步运行时的生命周期管理与 RAII 封装</strong></p>
 <ul>
 <li>当需要在函数内启动异步后台线程、但不希望立即阻塞当前函数时，不能将 <code>std::thread</code> 留在局部作用域析构，而应通过 <code>std::move</code> 将其所有权转移至生命周期更长的容器或管理对象中（如 <code>main()</code> 栈上的管理对象或服务类的成员变量）：</li>
 </ul>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;thread&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ThreadGroup</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">add</span><span class="params">(std::thread thr)</span> </span>&#123;</span><br><span class="line">        threads_.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(thr));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">ThreadGroup</span>() &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">auto</span>&amp; t : threads_) &#123;</span><br><span class="line">            <span class="comment">// 必须先检查 joinable()，防止对空线程调用 join() 在析构中抛异常触发 terminate</span></span><br><span class="line">            <span class="keyword">if</span> (t.<span class="built_in">joinable</span>()) &#123; </span><br><span class="line">                t.<span class="built_in">join</span>();</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;std::thread&gt; threads_;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">start_task</span><span class="params">(ThreadGroup&amp; group)</span> </span>&#123;</span><br><span class="line">    <span class="function">std::thread <span class="title">t</span><span class="params">([] &#123; <span class="comment">/* 异步任务 */</span> &#125;)</span></span>;</span><br><span class="line">    group.<span class="built_in">add</span>(std::<span class="built_in">move</span>(t)); <span class="comment">// 所有权移交后，局部 t.joinable() 为 false，安全析构</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    ThreadGroup group; <span class="comment">// 作为 main 的局部 RAII 对象，确保所有子线程在 main 退出前完成汇合</span></span><br><span class="line">    <span class="built_in">start_task</span>(group);</span><br><span class="line">    <span class="comment">// ... 主线程继续执行其他任务 ...</span></span><br><span class="line">&#125; <span class="comment">// 离开 main 作用域时，~ThreadGroup() 自动 join 全部子线程</span></span><br></pre></td></tr></table></figure>
-
 <blockquote>
-<p><strong>工程避坑（避免将线程管理容器声明为全局静态对象）</strong>：若将上述 <code>ThreadGroup</code> 定义为全局变量并在 <code>main()</code> 返回后的全局析构阶段执行 <code>join()</code>，存在严重的<strong>静态析构顺序风险</strong>——后台线程可能正在访问其他已先于 <code>ThreadGroup</code> 析构的全局&#x2F;静态对象（如全局日志器或静态缓存），触发未定义行为；在 Windows DLL 环境下还可能引发 Loader Lock 死锁。因此应将线程容器作为 <code>main()</code> 的局部对象或服务实例的成员变量，保证所有工作线程在 <code>main()</code> 返回之前有序汇合退出。</p>
+<p><strong>工程避坑（避免将线程管理容器声明为全局静态对象）</strong>：若将上述 <code>ThreadGroup</code> 定义为全局变量并在 <code>main()</code> 返回后的全局析构阶段执行 <code>join()</code>，存在严重的<strong>静态析构顺序风险</strong>——后台线程可能正在访问其他已先于 <code>ThreadGroup</code> 析构的全局/静态对象（如全局日志器或静态缓存），触发未定义行为；在 Windows DLL 环境下还可能引发 Loader Lock 死锁。因此应将线程容器作为 <code>main()</code> 的局部对象或服务实例的成员变量，保证所有工作线程在 <code>main()</code> 返回之前有序汇合退出。</p>
 </blockquote>
-<p><strong>在同一个作用域或同一个类定义中，线程对象 &#x2F; 线程池（<code>std::jthread</code>、<code>ThreadGroup</code>、<code>ThreadPool</code>）必须声明在它所访问的所有共享数据与同步原语（<code>config</code>、<code>cache</code>、<code>mutex</code>、<code>cv</code>、<code>queue</code>）的【最后面】！</strong></p>
+<p><strong>在同一个作用域或同一个类定义中，线程对象 / 线程池（<code>std::jthread</code>、<code>ThreadGroup</code>、<code>ThreadPool</code>）必须声明在它所访问的所有共享数据与同步原语（<code>config</code>、<code>cache</code>、<code>mutex</code>、<code>cv</code>、<code>queue</code>）的【最后面】！</strong></p>
 </li>
-<li><p><strong>C++20 改进：<code>std::jthread</code></strong></p>
+<li>
+<p><strong>C++20 改进：<code>std::jthread</code></strong></p>
 <ul>
 <li><code>std::thread</code> 本身不具备完整的异常安全 RAII 能力：若函数在 <code>t.join()</code> 之前提前 <code>return</code> 或抛出异常，栈展开析构 <code>t</code> 时会触发 <code>std::terminate()</code>。</li>
-<li>C++20 引入的 <strong><code>std::jthread</code></strong>（同样位于 <code>&lt;thread&gt;</code>）原生封装了上述 RAII 语义：<ul>
+<li>C++20 引入的 <strong><code>std::jthread</code></strong>（同样位于 <code>&lt;thread&gt;</code>）原生封装了上述 RAII 语义：
+<ul>
 <li>析构时若仍满足 <code>joinable()</code>，会自动调用 <code>request_stop()</code> 通知线程协作退出并自动执行 <code>join()</code>；</li>
 <li>配合 <code>std::vector&lt;std::jthread&gt;</code> 使用时，无需手写外层 <code>ThreadGroup</code> 析构循环即可在容器销毁时自动完成全部子线程的汇合。</li>
 </ul>
@@ -365,154 +392,163 @@
 </li>
 </ol>
 <hr>
-<h3 id="互斥量（）"><a href="#互斥量（）" class="headerlink" title="互斥量（&lt;mutex&gt;）"></a>互斥量（<code>&lt;mutex&gt;</code>）</h3><h4 id="数据竞争与临界区"><a href="#数据竞争与临界区" class="headerlink" title="数据竞争与临界区"></a>数据竞争与临界区</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;<span class="type">int</span>&gt; arr;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10000</span>; ++i) arr.<span class="built_in">push_back</span>(i);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::thread <span class="title">t1</span><span class="params">(add)</span>, <span class="title">t2</span><span class="params">(add)</span></span>;</span><br><span class="line">    t1.<span class="built_in">join</span>();</span><br><span class="line">    t2.<span class="built_in">join</span>();                          <span class="comment">// 大概率崩溃或数据错乱</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h3 id="互斥量（-mutex-）">互斥量（<code>&lt;mutex&gt;</code>）</h3>
+<h4 id="数据竞争与临界区">数据竞争与临界区</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;<span class="type">int</span>&gt; arr;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10000</span>; ++i) arr.<span class="built_in">push_back</span>(i);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::thread <span class="title">t1</span><span class="params">(add)</span>, <span class="title">t2</span><span class="params">(add)</span></span>;</span><br><span class="line">    t1.<span class="built_in">join</span>();</span><br><span class="line">    t2.<span class="built_in">join</span>();                          <span class="comment">// 大概率崩溃或数据错乱</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>崩溃的根源有三处：</p>
 <ul>
 <li><strong>扩容过程不原子</strong>：<code>push_back</code> 触发重新分配时需搬移元素并释放旧缓冲区，另一线程可能仍在引用旧地址；</li>
 <li><strong>内部字段的读-改-写被交错</strong>：<code>size</code>、<code>capacity</code>、起止指针的更新互相覆盖；</li>
-<li><strong>并发修改即未定义行为</strong>：标准明确规定同一容器上的非同步并发修改构成 data race，属于 UB，编译器可据此做任意优化，”偶尔跑对”不代表逻辑正确。</li>
+<li><strong>并发修改即未定义行为</strong>：标准明确规定同一容器上的非同步并发修改构成 data race，属于 UB，编译器可据此做任意优化，&quot;偶尔跑对&quot;不代表逻辑正确。</li>
 </ul>
-<p>将”检查并修改共享数据”的那段代码称为<strong>临界区（critical section）</strong>，互斥量用于保证同一时刻最多只有一个线程处于临界区内。</p>
-<h4 id="std-mutex-的基本语义"><a href="#std-mutex-的基本语义" class="headerlink" title="std::mutex 的基本语义"></a><code>std::mutex</code> 的基本语义</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx;</span><br><span class="line"><span class="type">int</span> counter = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10000</span>; ++i) &#123;</span><br><span class="line">        mtx.<span class="built_in">lock</span>();		<span class="comment">// 已被占用则阻塞等待</span></span><br><span class="line">        ++counter;</span><br><span class="line">        mtx.<span class="built_in">unlock</span>();	<span class="comment">// 释放并唤醒一个等待者</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<p>将&quot;检查并修改共享数据&quot;的那段代码称为<strong>临界区（critical section）</strong>，互斥量用于保证同一时刻最多只有一个线程处于临界区内。</p>
+<h4 id="std-mutex-的基本语义"><code>std::mutex</code> 的基本语义</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx;</span><br><span class="line"><span class="type">int</span> counter = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10000</span>; ++i) &#123;</span><br><span class="line">        mtx.<span class="built_in">lock</span>();		<span class="comment">// 已被占用则阻塞等待</span></span><br><span class="line">        ++counter;</span><br><span class="line">        mtx.<span class="built_in">unlock</span>();	<span class="comment">// 释放并唤醒一个等待者</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <ul>
-<li><code>lock()</code> 原子地完成”检查 + 加锁 + 必要时等待”；<code>unlock()</code> 释放锁并唤醒等待者。</li>
-<li>实现上通常分为快慢两条路径：先在用户态以原子指令（如 <code>cmpxchg</code>）抢占，失败后才进入内核（Linux 下为 <code>futex</code> 系统调用）挂起线程。所谓”<code>mutex</code> 开销大”，指的就是慢路径上的<strong>用户态&#x2F;内核态切换与线程调度</strong>。</li>
-<li>手动 <code>lock()</code> &#x2F; <code>unlock()</code> 极易在提前返回、抛异常或 <code>continue</code> 时漏掉解锁，工程上一律改用 RAII 包装。</li>
+<li><code>lock()</code> 原子地完成&quot;检查 + 加锁 + 必要时等待&quot;；<code>unlock()</code> 释放锁并唤醒等待者。</li>
+<li>实现上通常分为快慢两条路径：先在用户态以原子指令（如 <code>cmpxchg</code>）抢占，失败后才进入内核（Linux 下为 <code>futex</code> 系统调用）挂起线程。所谓&quot;<code>mutex</code> 开销大&quot;，指的就是慢路径上的<strong>用户态/内核态切换与线程调度</strong>。</li>
+<li>手动 <code>lock()</code> / <code>unlock()</code> 极易在提前返回、抛异常或 <code>continue</code> 时漏掉解锁，工程上一律改用 RAII 包装。</li>
 </ul>
-<h4 id="RAII-锁类型对比"><a href="#RAII-锁类型对比" class="headerlink" title="RAII 锁类型对比"></a>RAII 锁类型对比</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;   <span class="comment">// 构造时 lock()</span></span><br><span class="line">    ++counter;</span><br><span class="line">&#125;                                           <span class="comment">// 作用域结束自动 unlock()</span></span><br></pre></td></tr></table></figure>
-
+<h4 id="RAII-锁类型对比">RAII 锁类型对比</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;   <span class="comment">// 构造时 lock()</span></span><br><span class="line">    ++counter;</span><br><span class="line">&#125;                                           <span class="comment">// 作用域结束自动 unlock()</span></span><br></pre></td></tr></table></figure>
 <table>
 <thead>
 <tr>
-<th align="left">类型</th>
-<th align="left">是否可提前解锁</th>
-<th align="left">是否可移动</th>
-<th align="left">能否用于 <code>cv.wait</code></th>
-<th align="left">开销</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">是否可提前解锁</th>
+<th style="text-align:left">是否可移动</th>
+<th style="text-align:left">能否用于 <code>cv.wait</code></th>
+<th style="text-align:left">开销</th>
 </tr>
 </thead>
-<tbody><tr>
-<td align="left"><code>std::lock_guard</code></td>
-<td align="left">否</td>
-<td align="left">否，底层是锁的<strong>引用</strong></td>
-<td align="left">否</td>
-<td align="left">最小</td>
+<tbody>
+<tr>
+<td style="text-align:left"><code>std::lock_guard</code></td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否，底层是锁的<strong>引用</strong></td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">最小</td>
 </tr>
 <tr>
-<td align="left"><code>std::unique_lock</code></td>
-<td align="left">是</td>
-<td align="left">是，底层是锁的<strong>指针</strong></td>
-<td align="left">是</td>
-<td align="left">略大（多一个所有权标志位）</td>
+<td style="text-align:left"><code>std::unique_lock</code></td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">是，底层是锁的<strong>指针</strong></td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">略大（多一个所有权标志位）</td>
 </tr>
 <tr>
-<td align="left"><code>std::scoped_lock</code></td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">多锁场景最优</td>
+<td style="text-align:left"><code>std::scoped_lock</code></td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">多锁场景最优</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 <p><code>std::unique_lock</code> 内部额外保存一个布尔标志表示是否持有锁，析构时先检查标志再决定是否 <code>unlock()</code>，因此提前解锁不会重复释放。它的完整接口包括 <code>lock()</code>、<code>unlock()</code>、<code>try_lock()</code>、<code>try_lock_for(rel_time)</code>、<code>try_lock_until(abs_time)</code>、<code>owns_lock()</code> 与 <code>mutex()</code>。条件变量必须使用 <code>std::unique_lock</code> 的原因正在于此：<code>wait()</code> 需要在内部先解锁、被唤醒后重新加锁，而 <code>std::lock_guard</code> 不支持在生命周期内主动解锁与重新加锁。</p>
-<h4 id="构造标签：defer-lock-try-to-lock-adopt-lock"><a href="#构造标签：defer-lock-try-to-lock-adopt-lock" class="headerlink" title="构造标签：defer_lock &#x2F; try_to_lock &#x2F; adopt_lock"></a>构造标签：<code>defer_lock</code> &#x2F; <code>try_to_lock</code> &#x2F; <code>adopt_lock</code></h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. defer_lock：构造时不上锁，稍后手动上锁</span></span><br><span class="line"><span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">g1</span><span class="params">(mtx, std::defer_lock)</span></span>;</span><br><span class="line">g1.<span class="built_in">lock</span>();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. try_to_lock：以 try_lock() 非阻塞尝试</span></span><br><span class="line"><span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">g2</span><span class="params">(mtx, std::try_to_lock)</span></span>;</span><br><span class="line"><span class="keyword">if</span> (g2.<span class="built_in">owns_lock</span>()) &#123; <span class="comment">/* 仅在确实持锁时才访问共享数据 */</span> &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. adopt_lock：互斥量已由调用方上锁，此处仅接管所有权以保证异常安全</span></span><br><span class="line">mtx.<span class="built_in">lock</span>();</span><br><span class="line"><span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">g3</span><span class="params">(mtx, std::adopt_lock)</span></span>;</span><br></pre></td></tr></table></figure>
-
+<h4 id="构造标签：defer-lock-try-to-lock-adopt-lock">构造标签：<code>defer_lock</code> / <code>try_to_lock</code> / <code>adopt_lock</code></h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. defer_lock：构造时不上锁，稍后手动上锁</span></span><br><span class="line"><span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">g1</span><span class="params">(mtx, std::defer_lock)</span></span>;</span><br><span class="line">g1.<span class="built_in">lock</span>();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. try_to_lock：以 try_lock() 非阻塞尝试</span></span><br><span class="line"><span class="function">std::unique_lock&lt;std::mutex&gt; <span class="title">g2</span><span class="params">(mtx, std::try_to_lock)</span></span>;</span><br><span class="line"><span class="keyword">if</span> (g2.<span class="built_in">owns_lock</span>()) &#123; <span class="comment">/* 仅在确实持锁时才访问共享数据 */</span> &#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. adopt_lock：互斥量已由调用方上锁，此处仅接管所有权以保证异常安全</span></span><br><span class="line">mtx.<span class="built_in">lock</span>();</span><br><span class="line"><span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">g3</span><span class="params">(mtx, std::adopt_lock)</span></span>;</span><br></pre></td></tr></table></figure>
 <table>
 <thead>
 <tr>
-<th align="left">标签</th>
-<th align="left">含义</th>
-<th align="left">构造时是否加锁</th>
-<th align="left">注意事项</th>
+<th style="text-align:left">标签</th>
+<th style="text-align:left">含义</th>
+<th style="text-align:left">构造时是否加锁</th>
+<th style="text-align:left">注意事项</th>
 </tr>
 </thead>
-<tbody><tr>
-<td align="left"><code>std::defer_lock</code></td>
-<td align="left">延迟加锁</td>
-<td align="left">否</td>
-<td align="left">之后必须手动 <code>lock()</code>，否则共享数据无保护</td>
+<tbody>
+<tr>
+<td style="text-align:left"><code>std::defer_lock</code></td>
+<td style="text-align:left">延迟加锁</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">之后必须手动 <code>lock()</code>，否则共享数据无保护</td>
 </tr>
 <tr>
-<td align="left"><code>std::try_to_lock</code></td>
-<td align="left">非阻塞尝试</td>
-<td align="left">调用 <code>try_lock()</code></td>
-<td align="left"><strong>构造成功不等于加锁成功</strong>，必须先判断 <code>owns_lock()</code></td>
+<td style="text-align:left"><code>std::try_to_lock</code></td>
+<td style="text-align:left">非阻塞尝试</td>
+<td style="text-align:left">调用 <code>try_lock()</code></td>
+<td style="text-align:left"><strong>构造成功不等于加锁成功</strong>，必须先判断 <code>owns_lock()</code></td>
 </tr>
 <tr>
-<td align="left"><code>std::adopt_lock</code></td>
-<td align="left">接管既有锁</td>
-<td align="left">否</td>
-<td align="left">调用方必须确实已上锁，否则为 UB</td>
+<td style="text-align:left"><code>std::adopt_lock</code></td>
+<td style="text-align:left">接管既有锁</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">调用方必须确实已上锁，否则为 UB</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 <p>标签本身是空类（tag type），仅用于在重载决议中区分构造函数行为，不引入任何运行时开销。标准库中同类惯用法还有 <code>std::in_place</code>、<code>std::piecewise_construct</code>、<code>std::nothrow</code> 等。</p>
-<h4 id="非阻塞与限时加锁"><a href="#非阻塞与限时加锁" class="headerlink" title="非阻塞与限时加锁"></a>非阻塞与限时加锁</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mtx.try_lock()) &#123;                   <span class="comment">// 失败时立即返回 false，不阻塞</span></span><br><span class="line">    <span class="comment">/* 临界区 */</span></span><br><span class="line">    mtx.<span class="built_in">unlock</span>();</span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    <span class="comment">/* 走降级路径，避免线程被挂起 */</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">std::timed_mutex tmtx;</span><br><span class="line"><span class="keyword">if</span> (tmtx.try_lock_for(std::chrono::<span class="built_in">milliseconds</span>(<span class="number">100</span>))) &#123;   <span class="comment">// 最多等待 100ms</span></span><br><span class="line">    tmtx.<span class="built_in">unlock</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h4 id="非阻塞与限时加锁">非阻塞与限时加锁</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mtx.try_lock()) &#123;                   <span class="comment">// 失败时立即返回 false，不阻塞</span></span><br><span class="line">    <span class="comment">/* 临界区 */</span></span><br><span class="line">    mtx.<span class="built_in">unlock</span>();</span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    <span class="comment">/* 走降级路径，避免线程被挂起 */</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">std::timed_mutex tmtx;</span><br><span class="line"><span class="keyword">if</span> (tmtx.try_lock_for(std::chrono::<span class="built_in">milliseconds</span>(<span class="number">100</span>))) &#123;   <span class="comment">// 最多等待 100ms</span></span><br><span class="line">    tmtx.<span class="built_in">unlock</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <ul>
 <li><code>try_lock()</code> 在锁已被其他线程占用时立即返回 <code>false</code>；注意对非递归互斥量（如 <code>std::mutex</code>），若<strong>当前线程已持有该锁</strong>再调用 <code>try_lock()</code> 属于<strong>未定义行为（UB）</strong>，标准不保证返回 <code>false</code>。</li>
-<li><code>std::timed_mutex</code>、<code>std::recursive_timed_mutex</code> 与 <code>std::shared_timed_mutex</code> 提供 <code>try_lock_for(rel)</code> &#x2F; <code>try_lock_until(tp)</code>，超时未成功则返回 <code>false</code>。</li>
+<li><code>std::timed_mutex</code>、<code>std::recursive_timed_mutex</code> 与 <code>std::shared_timed_mutex</code> 提供 <code>try_lock_for(rel)</code> / <code>try_lock_until(tp)</code>，超时未成功则返回 <code>false</code>。</li>
 <li>超时参数应使用 <code>steady_clock</code> 体系，避免系统校时导致等待时间失真。</li>
 </ul>
-<h4 id="按对象划分锁粒度"><a href="#按对象划分锁粒度" class="headerlink" title="按对象划分锁粒度"></a>按对象划分锁粒度</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx1, mtx2;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; arr1, arr2;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add1</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx1)</span></span>;</span><br><span class="line">    arr1.<span class="built_in">push_back</span>(v);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add2</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx2)</span></span>;</span><br><span class="line">    arr2.<span class="built_in">push_back</span>(v);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h4 id="按对象划分锁粒度">按对象划分锁粒度</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx1, mtx2;</span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; arr1, arr2;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add1</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx1)</span></span>;</span><br><span class="line">    arr1.<span class="built_in">push_back</span>(v);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">add2</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx2)</span></span>;</span><br><span class="line">    arr2.<span class="built_in">push_back</span>(v);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>一把全局锁会让互不相关的操作全部串行化；为彼此独立的对象各配一把锁，才能真正并发。代价是锁的数量增加后必须统一加锁顺序，否则由性能问题升级为死锁问题（见下一章）。用 <code>{}</code> 限制 <code>lock_guard</code> 的作用域，既可提前释放锁，也能避免同作用域内变量重名。</p>
-<h4 id="互斥量家族一览"><a href="#互斥量家族一览" class="headerlink" title="互斥量家族一览"></a>互斥量家族一览</h4><table>
+<h4 id="互斥量家族一览">互斥量家族一览</h4>
+<table>
 <thead>
 <tr>
-<th align="left">类型</th>
-<th align="left">可重入</th>
-<th align="left">支持超时</th>
-<th align="left">支持共享读</th>
-<th align="left">说明</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">可重入</th>
+<th style="text-align:left">支持超时</th>
+<th style="text-align:left">支持共享读</th>
+<th style="text-align:left">说明</th>
 </tr>
 </thead>
-<tbody><tr>
-<td align="left"><code>std::mutex</code></td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">最常用，最轻量</td>
+<tbody>
+<tr>
+<td style="text-align:left"><code>std::mutex</code></td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">最常用，最轻量</td>
 </tr>
 <tr>
-<td align="left"><code>std::timed_mutex</code></td>
-<td align="left">否</td>
-<td align="left">是</td>
-<td align="left">否</td>
-<td align="left">提供 <code>try_lock_for</code> &#x2F; <code>try_lock_until</code></td>
+<td style="text-align:left"><code>std::timed_mutex</code></td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">提供 <code>try_lock_for</code> / <code>try_lock_until</code></td>
 </tr>
 <tr>
-<td align="left"><code>std::recursive_mutex</code></td>
-<td align="left">是</td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">同线程可重复加锁，以计数方式实现</td>
+<td style="text-align:left"><code>std::recursive_mutex</code></td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">同线程可重复加锁，以计数方式实现</td>
 </tr>
 <tr>
-<td align="left"><code>std::recursive_timed_mutex</code></td>
-<td align="left">是</td>
-<td align="left">是</td>
-<td align="left">否</td>
-<td align="left">上述两者结合</td>
+<td style="text-align:left"><code>std::recursive_timed_mutex</code></td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">上述两者结合</td>
 </tr>
 <tr>
-<td align="left"><code>std::shared_mutex</code>（C++17）</td>
-<td align="left">否</td>
-<td align="left">否</td>
-<td align="left">是</td>
-<td align="left">读写锁，<code>lock_shared</code> &#x2F; <code>unlock_shared</code></td>
+<td style="text-align:left"><code>std::shared_mutex</code>（C++17）</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">读写锁，<code>lock_shared</code> / <code>unlock_shared</code></td>
 </tr>
 <tr>
-<td align="left"><code>std::shared_timed_mutex</code>（C++14）</td>
-<td align="left">否</td>
-<td align="left">是</td>
-<td align="left">是</td>
-<td align="left">带超时的读写锁</td>
+<td style="text-align:left"><code>std::shared_timed_mutex</code>（C++14）</td>
+<td style="text-align:left">否</td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">是</td>
+<td style="text-align:left">带超时的读写锁</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 <hr>
-<h3 id="死锁（Deadlock）"><a href="#死锁（Deadlock）" class="headerlink" title="死锁（Deadlock）"></a>死锁（Deadlock）</h3><h4 id="成因：AB-BA-形式的加锁顺序"><a href="#成因：AB-BA-形式的加锁顺序" class="headerlink" title="成因：AB-BA 形式的加锁顺序"></a>成因：AB-BA 形式的加锁顺序</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx1, mtx2;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;   <span class="comment">// ①</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;   <span class="comment">// ③</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread2</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;   <span class="comment">// ②</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;   <span class="comment">// ④</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h3 id="死锁（Deadlock）">死锁（Deadlock）</h3>
+<h4 id="成因：AB-BA-形式的加锁顺序">成因：AB-BA 形式的加锁顺序</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx1, mtx2;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;   <span class="comment">// ①</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;   <span class="comment">// ③</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread2</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;   <span class="comment">// ②</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;   <span class="comment">// ④</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>两个线程的指令交错顺序并不确定，可能出现如下执行序列：</p>
 <ol>
 <li>线程 1 执行 ①，成功持有 <code>mtx1</code>；</li>
@@ -521,86 +557,90 @@
 <li>线程 2 执行 ④，申请 <code>mtx1</code> 失败，阻塞等待。</li>
 </ol>
 <p>双方都在等待对方释放自己所需的锁，而释放锁又必须先解除阻塞，形成永久等待。这类因<strong>多个线程以不同顺序申请同一组锁</strong>导致的死锁，称为 AB-BA 死锁。</p>
-<p>死锁的四个必要条件（Coffman 条件）为：互斥、持有并等待、不可剥夺、循环等待。工程上最容易打破的是”循环等待”，即统一加锁顺序。</p>
-<h4 id="解法一：不在持有锁期间申请第二把锁"><a href="#解法一：不在持有锁期间申请第二把锁" class="headerlink" title="解法一：不在持有锁期间申请第二把锁"></a>解法一：不在持有锁期间申请第二把锁</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;</span><br><span class="line">        <span class="comment">/* 只操作 arr1 */</span></span><br><span class="line">    &#125;</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;</span><br><span class="line">        <span class="comment">/* 只操作 arr2 */</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>实现简单且不会死锁，但代价是<strong>两次操作之间不再原子</strong>，其他线程可能观察到中间状态。仅适用于两个操作彼此独立的场景；若业务要求”同时更新两个对象”，此方案不成立。</p>
-<h4 id="解法二：全局统一的加锁顺序"><a href="#解法二：全局统一的加锁顺序" class="headerlink" title="解法二：全局统一的加锁顺序"></a>解法二：全局统一的加锁顺序</h4><p>若所有线程都按固定全序（如按互斥量地址、对象业务 ID 或固定编号）依次申请锁，则不存在循环等待：任一时刻总能确保至少一个线程顺利推进。通常将其封装为统一入口，避免加锁顺序散落各处：</p>
+<p>死锁的四个必要条件（Coffman 条件）为：互斥、持有并等待、不可剥夺、循环等待。工程上最容易打破的是&quot;循环等待&quot;，即统一加锁顺序。</p>
+<h4 id="解法一：不在持有锁期间申请第二把锁">解法一：不在持有锁期间申请第二把锁</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">a</span><span class="params">(mtx1)</span></span>;</span><br><span class="line">        <span class="comment">/* 只操作 arr1 */</span></span><br><span class="line">    &#125;</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">b</span><span class="params">(mtx2)</span></span>;</span><br><span class="line">        <span class="comment">/* 只操作 arr2 */</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>实现简单且不会死锁，但代价是<strong>两次操作之间不再原子</strong>，其他线程可能观察到中间状态。仅适用于两个操作彼此独立的场景；若业务要求&quot;同时更新两个对象&quot;，此方案不成立。</p>
+<h4 id="解法二：全局统一的加锁顺序">解法二：全局统一的加锁顺序</h4>
+<p>若所有线程都按固定全序（如按互斥量地址、对象业务 ID 或固定编号）依次申请锁，则不存在循环等待：任一时刻总能确保至少一个线程顺利推进。通常将其封装为统一入口，避免加锁顺序散落各处：</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;functional&gt;</span> <span class="comment">// std::less</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 统一按互斥量地址全序依次加锁（使用 std::less 保证指针全序比较合法）</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">update_both</span><span class="params">(std::mutex&amp; a, std::mutex&amp; b)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (&amp;a == &amp;b) &#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">g</span><span class="params">(a)</span></span>;</span><br><span class="line">        <span class="comment">/* 同一把锁仅加一次 */</span></span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    std::mutex* first = std::less&lt;<span class="type">const</span> std::mutex*&gt;&#123;&#125;(&amp;a, &amp;b) ? &amp;a : &amp;b;</span><br><span class="line">    std::mutex* second = (first == &amp;a) ? &amp;b : &amp;a;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">g1</span><span class="params">(*first)</span></span>;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">g2</span><span class="params">(*second)</span></span>;</span><br><span class="line">    <span class="comment">/* 更新两块数据 */</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<h4 id="解法三：std-lock-与-std-scoped-lock"><a href="#解法三：std-lock-与-std-scoped-lock" class="headerlink" title="解法三：std::lock 与 std::scoped_lock"></a>解法三：<code>std::lock</code> 与 <code>std::scoped_lock</code></h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    std::<span class="built_in">lock</span>(mtx1, mtx2);                            <span class="comment">// 一次性锁定多个互斥量</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">ga</span><span class="params">(mtx1, std::adopt_lock)</span></span>;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">gb</span><span class="params">(mtx2, std::adopt_lock)</span></span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread2</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::scoped_lock <span class="title">grd</span><span class="params">(mtx1, mtx2)</span></span>;                  <span class="comment">// C++17：多锁的 RAII 版本</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h4 id="解法三：std-lock-与-std-scoped-lock">解法三：<code>std::lock</code> 与 <code>std::scoped_lock</code></h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread1</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    std::<span class="built_in">lock</span>(mtx1, mtx2);                            <span class="comment">// 一次性锁定多个互斥量</span></span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">ga</span><span class="params">(mtx1, std::adopt_lock)</span></span>;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">gb</span><span class="params">(mtx2, std::adopt_lock)</span></span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">thread2</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::scoped_lock <span class="title">grd</span><span class="params">(mtx1, mtx2)</span></span>;                  <span class="comment">// C++17：多锁的 RAII 版本</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <ul>
-<li><code>std::lock(m1, m2, ...)</code> 接受任意多个互斥量，内部采用”逐个 <code>try_lock</code>，任一失败则释放已持有的锁后重试”的避免死锁算法，因此<strong>无论调用方以何种顺序传入都不会死锁</strong>。</li>
+<li><code>std::lock(m1, m2, ...)</code> 接受任意多个互斥量，内部采用&quot;逐个 <code>try_lock</code>，任一失败则释放已持有的锁后重试&quot;的避免死锁算法，因此<strong>无论调用方以何种顺序传入都不会死锁</strong>。</li>
 <li><code>std::scoped_lock</code>（C++17）是 <code>std::lock</code> 的 RAII 封装，可同时对多个互斥量上锁，并用类模板实参推导省略模板参数，应作为多锁场景的首选。</li>
-<li><code>std::lock</code> 只负责加锁，解锁仍需 <code>adopt_lock</code> 配合 <code>lock_guard</code> &#x2F; <code>unique_lock</code>，或改用 <code>scoped_lock</code> 一步到位。</li>
+<li><code>std::lock</code> 只负责加锁，解锁仍需 <code>adopt_lock</code> 配合 <code>lock_guard</code> / <code>unique_lock</code>，或改用 <code>scoped_lock</code> 一步到位。</li>
 </ul>
-<h4 id="同一线程重复加锁：自死锁"><a href="#同一线程重复加锁：自死锁" class="headerlink" title="同一线程重复加锁：自死锁"></a>同一线程重复加锁：自死锁</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">other</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;   <span class="comment">// 同一线程第二次加锁，自己等自己</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">func</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;</span><br><span class="line">    <span class="built_in">other</span>();                                <span class="comment">// 永远不会返回</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+<h4 id="同一线程重复加锁：自死锁">同一线程重复加锁：自死锁</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">std::mutex mtx;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">other</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;   <span class="comment">// 同一线程第二次加锁，自己等自己</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">func</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(mtx)</span></span>;</span><br><span class="line">    <span class="built_in">other</span>();                                <span class="comment">// 永远不会返回</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 <p>即使只有一个线程、一把锁，只要在已持锁的情况下再次 <code>lock()</code> 同一个非递归互斥量，同样会死锁。对非递归 <code>std::mutex</code> 而言，同一线程重复加锁属于未定义行为，通常表现为永久阻塞，也可能抛出 <code>std::system_error</code>。</p>
 <p>两种解法：</p>
 <ol>
-<li><strong>将加锁职责上移</strong>：<code>other()</code> 内部不再加锁，并在接口文档中明确”调用前必须已持有 <code>mtx</code>“。标准库内部以 <code>_unlocked</code> 后缀表达同类约定。该方案零开销，但依赖调用方遵守约定。</li>
+<li><strong>将加锁职责上移</strong>：<code>other()</code> 内部不再加锁，并在接口文档中明确&quot;调用前必须已持有 <code>mtx</code>&quot;。标准库内部以 <code>_unlocked</code> 后缀表达同类约定。该方案零开销，但依赖调用方遵守约定。</li>
 <li><strong>改用 <code>std::recursive_mutex</code></strong>：内部以计数器记录重入次数，同一线程重复加锁时计数加一，<code>unlock()</code> 递减，减到零才真正释放。其<strong>相对普通 <code>std::mutex</code> 存在额外性能开销</strong>，且容易掩盖接口锁职责划分不清的设计缺陷，应作为兜底手段而非首选。需要超时能力时使用 <code>std::recursive_timed_mutex</code>。</li>
 </ol>
-<p>需要注意：<code>recursive_mutex</code> 只解决”同一线程重入”，<strong>不能</strong>解决 AB-BA 死锁。</p>
-<h4 id="工程检查清单"><a href="#工程检查清单" class="headerlink" title="工程检查清单"></a>工程检查清单</h4><table>
+<p>需要注意：<code>recursive_mutex</code> 只解决&quot;同一线程重入&quot;，<strong>不能</strong>解决 AB-BA 死锁。</p>
+<h4 id="工程检查清单">工程检查清单</h4>
+<table>
 <thead>
 <tr>
-<th align="left">检查项</th>
-<th align="left">做法</th>
+<th style="text-align:left">检查项</th>
+<th style="text-align:left">做法</th>
 </tr>
 </thead>
-<tbody><tr>
-<td align="left">多锁加锁顺序</td>
-<td align="left">全局统一编号，或直接使用 <code>std::scoped_lock</code></td>
+<tbody>
+<tr>
+<td style="text-align:left">多锁加锁顺序</td>
+<td style="text-align:left">全局统一编号，或直接使用 <code>std::scoped_lock</code></td>
 </tr>
 <tr>
-<td align="left">持锁期间调用外部代码</td>
-<td align="left">禁止在持锁时调用未知回调，回调内部可能申请其他锁</td>
+<td style="text-align:left">持锁期间调用外部代码</td>
+<td style="text-align:left">禁止在持锁时调用未知回调，回调内部可能申请其他锁</td>
 </tr>
 <tr>
-<td align="left">持锁期间执行阻塞操作</td>
-<td align="left">禁止在临界区内做 IO、<code>sleep</code> 或等待网络</td>
+<td style="text-align:left">持锁期间执行阻塞操作</td>
+<td style="text-align:left">禁止在临界区内做 IO、<code>sleep</code> 或等待网络</td>
 </tr>
 <tr>
-<td align="left">锁的粒度</td>
-<td align="left">临界区尽量短，必要时用 <code>{}</code> 提前释放</td>
+<td style="text-align:left">锁的粒度</td>
+<td style="text-align:left">临界区尽量短，必要时用 <code>{}</code> 提前释放</td>
 </tr>
 <tr>
-<td align="left">加锁失败路径</td>
-<td align="left"><code>try_to_lock</code> 后必须检查 <code>owns_lock()</code></td>
+<td style="text-align:left">加锁失败路径</td>
+<td style="text-align:left"><code>try_to_lock</code> 后必须检查 <code>owns_lock()</code></td>
 </tr>
 <tr>
-<td align="left">死锁排查</td>
-<td align="left">用 TSan + 高并发压测复现，配合 GDB <code>thread apply all bt</code> 查看阻塞栈</td>
+<td style="text-align:left">死锁排查</td>
+<td style="text-align:left">用 TSan + 高并发压测复现，配合 GDB <code>thread apply all bt</code> 查看阻塞栈</td>
 </tr>
-</tbody></table>
+</tbody>
+</table>
 <hr>
-<h3 id="线程安全的数据结构"><a href="#线程安全的数据结构" class="headerlink" title="线程安全的数据结构"></a>线程安全的数据结构</h3><h4 id="从”能用”到”安全”：封装的意义"><a href="#从”能用”到”安全”：封装的意义" class="headerlink" title="从”能用”到”安全”：封装的意义"></a>从”能用”到”安全”：封装的意义</h4><p>前文已说明 <code>std::vector</code> 的并发修改属于 UB。最直接的补救方式是<strong>把数据与保护它的互斥量封装进同一个类</strong>，任何访问都必须经过锁：类的所有公开接口即临界区边界，调用方无法绕过。</p>
-<h4 id="const-正确性：mutable-的必要性"><a href="#const-正确性：mutable-的必要性" class="headerlink" title="const 正确性：mutable 的必要性"></a><code>const</code> 正确性：<code>mutable</code> 的必要性</h4><figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SyncVector</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;</span><br><span class="line">        m_data.<span class="built_in">push_back</span>(v);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;   <span class="comment">// 编译失败：不能修改 const 对象</span></span><br><span class="line">        <span class="keyword">return</span> m_data.<span class="built_in">size</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::mutex m_mtx;                             <span class="comment">// 需要声明为 mutable</span></span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_data;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-
+<h3 id="线程安全的数据结构">线程安全的数据结构</h3>
+<h4 id="从-能用-到-安全-：封装的意义">从&quot;能用&quot;到&quot;安全&quot;：封装的意义</h4>
+<p>前文已说明 <code>std::vector</code> 的并发修改属于 UB。最直接的补救方式是<strong>把数据与保护它的互斥量封装进同一个类</strong>，任何访问都必须经过锁：类的所有公开接口即临界区边界，调用方无法绕过。</p>
+<h4 id="const-正确性：mutable-的必要性"><code>const</code> 正确性：<code>mutable</code> 的必要性</h4>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SyncVector</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;</span><br><span class="line">        m_data.<span class="built_in">push_back</span>(v);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;   <span class="comment">// 编译失败：不能修改 const 对象</span></span><br><span class="line">        <span class="keyword">return</span> m_data.<span class="built_in">size</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::mutex m_mtx;                             <span class="comment">// 需要声明为 mutable</span></span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_data;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 <p>在 <code>const</code> 成员函数中，<code>this</code> 的类型为 <code>const SyncVector*</code>，其成员 <code>m_mtx</code> 亦为 <code>const</code>，而 <code>std::mutex::lock()</code> 不是 <code>const</code> 成员函数，因此编译失败。</p>
 <p><code>size()</code> 在<strong>逻辑上</strong>仍是只读操作，不应为此放弃 <code>const</code> 限定。<code>mutable</code> 修饰符的作用正是允许某个成员在 <code>const</code> 对象上被修改：</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">mutable</span> std::mutex m_mtx;</span><br></pre></td></tr></table></figure>
-
-<p><code>mutable</code> 的语义是”该成员的状态变化不影响对象的可观察状态”，适用于互斥量、缓存、访问计数、引用计数等内部机制。滥用 <code>mutable</code> 会破坏 <code>const</code> 契约，应严格限定在上述类别。</p>
-<h4 id="读写锁：std-shared-mutex-与-std-shared-lock"><a href="#读写锁：std-shared-mutex-与-std-shared-lock" class="headerlink" title="读写锁：std::shared_mutex 与 std::shared_lock"></a>读写锁：<code>std::shared_mutex</code> 与 <code>std::shared_lock</code></h4><p>互斥量把一切访问串行化，但”读”与”写”对并发的要求并不相同：读操作可以并发，写操作必须独占，且写与读不能同时进行。合法的状态只有三种：</p>
+<p><code>mutable</code> 的语义是&quot;该成员的状态变化不影响对象的可观察状态&quot;，适用于互斥量、缓存、访问计数、引用计数等内部机制。滥用 <code>mutable</code> 会破坏 <code>const</code> 契约，应严格限定在上述类别。</p>
+<h4 id="读写锁：std-shared-mutex-与-std-shared-lock">读写锁：<code>std::shared_mutex</code> 与 <code>std::shared_lock</code></h4>
+<p>互斥量把一切访问串行化，但&quot;读&quot;与&quot;写&quot;对并发的要求并不相同：读操作可以并发，写操作必须独占，且写与读不能同时进行。合法的状态只有三种：</p>
 <ul>
 <li>任意多个读者，无写者；</li>
 <li>恰好一个写者，无读者；</li>
 <li>无读者，无写者。</li>
 </ul>
-<p>C++17 提供 <code>std::shared_mutex</code>（头文件 <code>&lt;shared_mutex&gt;</code>）实现该语义：写操作使用 <code>lock()</code> &#x2F; <code>unlock()</code> 独占，读操作使用 <code>lock_shared()</code> &#x2F; <code>unlock_shared()</code> 共享。对应的 RAII 读锁为 <code>std::shared_lock</code>。</p>
+<p>C++17 提供 <code>std::shared_mutex</code>（头文件 <code>&lt;shared_mutex&gt;</code>）实现该语义：写操作使用 <code>lock()</code> / <code>unlock()</code> 独占，读操作使用 <code>lock_shared()</code> / <code>unlock_shared()</code> 共享。对应的 RAII 读锁为 <code>std::shared_lock</code>。</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">SyncVector</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">int</span> v)</span> </span>&#123;</span><br><span class="line">        <span class="function">std::lock_guard&lt;std::shared_mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;   <span class="comment">// 写锁：独占</span></span><br><span class="line">        m_data.<span class="built_in">push_back</span>(v);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="function">std::shared_lock&lt;std::shared_mutex&gt; <span class="title">grd</span><span class="params">(m_mtx)</span></span>;  <span class="comment">// 读锁：共享</span></span><br><span class="line">        <span class="keyword">return</span> m_data.<span class="built_in">size</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">mutable</span> std::shared_mutex m_mtx;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_data;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-
 <p><code>std::shared_lock</code> 与 <code>std::unique_lock</code> 接口对称，同样支持 <code>std::defer_lock</code>、<code>std::try_to_lock</code> 与 <code>owns_lock()</code> 查询。</p>
 <blockquote>
 <p><strong>工程避坑（读写锁并非总是更快）</strong>：<code>shared_mutex</code> 自身的加解锁开销大于普通 <code>mutex</code>，写者众多时会退化为串行甚至更慢；部分实现不保证公平性，可能出现写者饥饿，或让新读者排在等待中的写者后面。只有在<strong>读远多于写、且临界区有一定长度</strong>时才值得引入读写锁，否则应先用普通 <code>mutex</code> 实测对比。</p>
 </blockquote>
-<h4 id="访问者（Accessor）模式：一次加锁，批量访问"><a href="#访问者（Accessor）模式：一次加锁，批量访问" class="headerlink" title="访问者（Accessor）模式：一次加锁，批量访问"></a>访问者（Accessor）模式：一次加锁，批量访问</h4><p>逐次加解锁存在两个问题：一是多次访问之间无法保证一致性（<code>size()</code> 与 <code>at()</code> 之间数据可能已被其他线程修改）；二是频繁加解锁带来额外开销。访问者模式把”一次加锁”与”一批连续操作”绑定为同一个对象的生命周期：</p>
+<h4 id="访问者（Accessor）模式：一次加锁，批量访问">访问者（Accessor）模式：一次加锁，批量访问</h4>
+<p>逐次加解锁存在两个问题：一是多次访问之间无法保证一致性（<code>size()</code> 与 <code>at()</code> 之间数据可能已被其他线程修改）；二是频繁加解锁带来额外开销。访问者模式把&quot;一次加锁&quot;与&quot;一批连续操作&quot;绑定为同一个对象的生命周期：</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Vector</span> &#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="keyword">class</span> <span class="title class_">Accessor</span> &#123;</span><br><span class="line">    <span class="keyword">public</span>:</span><br><span class="line">        <span class="function"><span class="keyword">explicit</span> <span class="title">Accessor</span><span class="params">(Vector&amp; v)</span> : m_vec(v), m_grd(v.m_mtx) &#123;</span>&#125;</span><br><span class="line">        std::vector&lt;<span class="type">int</span>&gt;&amp; <span class="keyword">operator</span>*() &#123; <span class="keyword">return</span> m_vec.m_data; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span>:</span><br><span class="line">        Vector&amp; m_vec;</span><br><span class="line">        std::unique_lock&lt;std::shared_mutex&gt; m_grd;   <span class="comment">// 生命周期即持锁期</span></span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    <span class="function">Accessor <span class="title">access</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> <span class="built_in">Accessor</span>(*<span class="keyword">this</span>); &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">mutable</span> std::shared_mutex m_mtx;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_data;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">friend</span> <span class="keyword">class</span> <span class="title class_">Accessor</span>;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用方：整段访问期间始终持锁</span></span><br><span class="line"><span class="keyword">auto</span> acc = vec.<span class="built_in">access</span>();</span><br><span class="line">(*acc).<span class="built_in">push_back</span>(<span class="number">1</span>);</span><br><span class="line">(*acc).<span class="built_in">push_back</span>(<span class="number">2</span>);          <span class="comment">// 与上一条处于同一临界区</span></span><br></pre></td></tr></table></figure>
-
 <p>实现要点：</p>
 <ul>
 <li><code>Accessor</code> 持有锁对象，其<strong>生命周期即临界区</strong>；在 <code>Accessor</code> 内部，<code>m_grd</code> 应在 <code>m_vec</code> 之后声明，确保按逆序析构原则先解锁再销毁引用成员。</li>
@@ -609,23 +649,43 @@
 <li>该模式同样适用于需要批量原子读写的数据结构封装。</li>
 </ul>
 <hr>
-<h2 id="数据竞争检测：ThreadSanitizer，TSan"><a href="#数据竞争检测：ThreadSanitizer，TSan" class="headerlink" title="数据竞争检测：ThreadSanitizer，TSan"></a>数据竞争检测：ThreadSanitizer，TSan</h2><p>前文的 data race 属于未定义行为，可能长期潜伏而不触发崩溃。ThreadSanitizer（TSan）是目前最有效的动态检测工具。</p>
-<h3 id="使用方法"><a href="#使用方法" class="headerlink" title="使用方法"></a>使用方法</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># GCC / Clang 均支持；-O1 兼顾速度与栈信息质量</span></span><br><span class="line">g++ -std=c++20 -g -O1 -fsanitize=thread -o app main.cpp -pthread</span><br><span class="line">./app</span><br></pre></td></tr></table></figure>
-
+<h2 id="数据竞争检测：ThreadSanitizer，TSan">数据竞争检测：ThreadSanitizer，TSan</h2>
+<p>前文的 data race 属于未定义行为，可能长期潜伏而不触发崩溃。ThreadSanitizer（TSan）是目前最有效的动态检测工具。</p>
+<h3 id="使用方法">使用方法</h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># GCC / Clang 均支持；-O1 兼顾速度与栈信息质量</span></span><br><span class="line">g++ -std=c++20 -g -O1 -fsanitize=thread -o app main.cpp -pthread</span><br><span class="line">./app</span><br></pre></td></tr></table></figure>
 <p>在 CMake 中应作为独立构建配置管理，不要与普通配置混用：</p>
 <figure class="highlight cmake"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">add_compile_options</span>(-fsanitize=thread -g -O1)</span><br><span class="line"><span class="keyword">add_link_options</span>(-fsanitize=thread)</span><br></pre></td></tr></table></figure>
-
 <blockquote>
-<p><strong>工程避坑（Sanitizer 不可叠加）</strong>：ASan 与 TSan 会争抢同一套运行时的内存插桩机制，<strong>不能同时开启</strong>，必须分配置构建（如 <code>debug-asan</code> 与 <code>debug-tsan</code> 两套 preset）。TSan 的运行时开销通常为 5<del>15 倍、内存占用为 5</del>10 倍，因此只用于调试与 CI 验证，不可用于性能测试。</p>
+<p><strong>工程避坑（Sanitizer 不可叠加）</strong>：ASan 与 TSan 会争抢同一套运行时的内存插桩机制，<strong>不能同时开启</strong>，必须分配置构建（如 <code>debug-asan</code> 与 <code>debug-tsan</code> 两套 preset）。TSan 的运行时开销通常为 5~15 倍、内存占用为 5~10 倍，因此只用于调试与 CI 验证，不可用于性能测试。</p>
 </blockquote>
-<h3 id="报告解读"><a href="#报告解读" class="headerlink" title="报告解读"></a>报告解读</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">WARNING: ThreadSanitizer: data race (pid=4138)</span><br><span class="line">  Write of size 4 at 0x7b0c00000000 by thread T1:</span><br><span class="line">    #0 add() /src/main.cpp:8 (app+0x12a4)</span><br><span class="line">  Previous read of size 4 at 0x7b0c00000000 by main thread:</span><br><span class="line">    #0 main /src/main.cpp:15 (app+0x11c0)</span><br><span class="line">  Location is global &#x27;counter&#x27; of size 4 at 0x7b0c00000000</span><br><span class="line">  Thread T1 (tid=4139, running) created by main thread at:</span><br><span class="line">    #0 pthread_create ...</span><br><span class="line">    #1 main /src/main.cpp:12</span><br></pre></td></tr></table></figure>
-
-<p>阅读顺序：先看<strong>两次冲突访问的类型（Write&#x2F;Read）与所在行</strong>，再看<strong>线程创建栈</strong>确认是哪条路径起的线程。TSan 基于 happens-before 分析，只有两次访问之间不存在任何同步关系时才报告，因此误报率很低。</p>
-<h3 id="局限性"><a href="#局限性" class="headerlink" title="局限性"></a>局限性</h3><ul>
+<h3 id="报告解读">报告解读</h3>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">WARNING: ThreadSanitizer: data race (pid=4138)</span><br><span class="line">  Write of size 4 at 0x7b0c00000000 by thread T1:</span><br><span class="line">    #0 add() /src/main.cpp:8 (app+0x12a4)</span><br><span class="line">  Previous read of size 4 at 0x7b0c00000000 by main thread:</span><br><span class="line">    #0 main /src/main.cpp:15 (app+0x11c0)</span><br><span class="line">  Location is global &#x27;counter&#x27; of size 4 at 0x7b0c00000000</span><br><span class="line">  Thread T1 (tid=4139, running) created by main thread at:</span><br><span class="line">    #0 pthread_create ...</span><br><span class="line">    #1 main /src/main.cpp:12</span><br></pre></td></tr></table></figure>
+<p>阅读顺序：先看<strong>两次冲突访问的类型（Write/Read）与所在行</strong>，再看<strong>线程创建栈</strong>确认是哪条路径起的线程。TSan 基于 happens-before 分析，只有两次访问之间不存在任何同步关系时才报告，因此误报率很低。</p>
+<h3 id="局限性">局限性</h3>
+<ul>
 <li>只检测<strong>实际执行到</strong>的访问路径，未被触发的竞争无法发现，因此需要配合高并发压测；</li>
 <li>对未插桩的第三方库可能漏报或误报；</li>
 <li>对 <code>std::atomic</code> 的正确使用不会误报，可用于验证并发代码的原子性假设是否成立；</li>
 <li><strong>死锁检测能力有限</strong>：TSan 默认内置了锁顺序反转检测（可报告潜在的 AB-BA 互斥锁死锁 <code>lock-order-inversion</code>），但对由条件变量、信号量或自定义同步逻辑引起的死锁无法完全覆盖，实际排查卡死仍需配合 GDB（<code>thread apply all bt</code>）与代码审查。</li>
 </ul>
 <p>在 CI 中，建议以 <code>-fsanitize=thread</code> 跑一遍多线程单元测试，把 data race 拦截在合入之前。</p>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io">Alex Yuan</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/">https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://pink-demon.github.io" target="_blank">Welcome to Alex's blog!</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/IMG_20261126_233659.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/" title="CH7 C++17多线程同步基础与TSan（2）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">CH7 C++17多线程同步基础与TSan（2）</div></div><div class="info-2"><div class="info-item-1">多线程同步基础（下）异步（&lt;future&gt;）std::thread 只解决”任务如何并发执行”，不解决”结果如何取回”与”异常如何传播”。&lt;future&gt; 这一组设施把任务提交与结果获取解耦：提交方立刻拿到一个 std::future 凭证，稍后通过它阻塞等待并取回结果。 三种异步任务提交方式 std::async：由标准库托管线程 123456789101112131415161718192021222324#include &lt;chrono&gt;#include &lt;future&gt;#include &lt;iostream&gt;#include &lt;string&gt;#include &lt;thread&gt;std::string download(std::string file) &#123;    for (int i = 0; i &lt; 10; ++i) &#123;        std::cout &lt;&lt; &quot;Downloading &quot; &lt;&lt; file &lt;&lt;...</div></div></div></a><a class="pagination-related" href="/2026/11/30/CH5%20STL%E6%A0%B8%E5%BF%83%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/" title="CH5 STL核心容器底层"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">CH5 STL核心容器底层</div></div><div class="info-2"><div class="info-item-1">std::vectorstd::vector 是封装动态大小连续数组的顺序容器（头文件 &lt;vector&gt;）。所有元素在内存中严格连续存放，支持通过指针算术进行 $O(1)$ 随机访问，具有极佳的 CPU Cache 空间局部性。 底层结构与扩容机制 三指针内存模型主流标准库实现（如 GCC libstdc++）中，std::vector&lt;T&gt; 对象本身通常包含 3 个指针（64 位平台 sizeof == 24 字节）：  _M_start：指向已分配连续内存的起始位置； _M_finish：指向当前最后一个有效元素的下一个位置（size() = _M_finish - _M_start）； _M_end_of_storage：指向已分配内存缓冲区的末尾位置（capacity() = _M_end_of_storage - _M_start）。   几何级数扩容与均摊复杂度当执行插入操作且 size() == capacity() 时，容器会申请一块更大的连续堆内存，迁移旧元素（若元素移动构造函数标记了 noexcept 则调用移动构造，否则在可拷贝时退化...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/IMG_20261126_233659.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Alex Yuan</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/pink-demon"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%EF%BC%88%E4%B8%8A%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">多线程同步基础（上）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#C-%E6%97%B6%E9%92%9F%EF%BC%88%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">C++ 时钟（&lt;chrono&gt;）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%8A%BD%E8%B1%A1%E4%B8%8E%E5%B8%B8%E7%94%A8-API"><span class="toc-number">1.1.1.</span> <span class="toc-text">核心抽象与常用 API</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E7%94%A8%E6%B3%95"><span class="toc-number">1.1.2.</span> <span class="toc-text">高频工程场景用法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%EF%BC%88std-thread-%E4%B8%8E-std-jthread%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">线程（std::thread 与 std::jthread）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.2.1.</span> <span class="toc-text">基本概念</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E4%B8%8E%E9%93%BE%E6%8E%A5%EF%BC%9A%E7%BA%BF%E7%A8%8B%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-number">1.2.2.</span> <span class="toc-text">编译与链接：线程库配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-API"><span class="toc-number">1.2.3.</span> <span class="toc-text">常用 API</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%EF%BC%9Astd-ref-%E4%B8%8E-std-cref"><span class="toc-number">1.2.4.</span> <span class="toc-text">参数传递：std::ref 与 std::cref</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E6%9D%83%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86"><span class="toc-number">1.2.5.</span> <span class="toc-text">所有权与生命周期管理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%92%E6%96%A5%E9%87%8F%EF%BC%88%EF%BC%89"><span class="toc-number">1.3.</span> <span class="toc-text">互斥量（&lt;mutex&gt;）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%AB%9E%E4%BA%89%E4%B8%8E%E4%B8%B4%E7%95%8C%E5%8C%BA"><span class="toc-number">1.3.1.</span> <span class="toc-text">数据竞争与临界区</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#std-mutex-%E7%9A%84%E5%9F%BA%E6%9C%AC%E8%AF%AD%E4%B9%89"><span class="toc-number">1.3.2.</span> <span class="toc-text">std::mutex 的基本语义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RAII-%E9%94%81%E7%B1%BB%E5%9E%8B%E5%AF%B9%E6%AF%94"><span class="toc-number">1.3.3.</span> <span class="toc-text">RAII 锁类型对比</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E6%A0%87%E7%AD%BE%EF%BC%9Adefer-lock-try-to-lock-adopt-lock"><span class="toc-number">1.3.4.</span> <span class="toc-text">构造标签：defer_lock &#x2F; try_to_lock &#x2F; adopt_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%9D%9E%E9%98%BB%E5%A1%9E%E4%B8%8E%E9%99%90%E6%97%B6%E5%8A%A0%E9%94%81"><span class="toc-number">1.3.5.</span> <span class="toc-text">非阻塞与限时加锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8C%89%E5%AF%B9%E8%B1%A1%E5%88%92%E5%88%86%E9%94%81%E7%B2%92%E5%BA%A6"><span class="toc-number">1.3.6.</span> <span class="toc-text">按对象划分锁粒度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BA%92%E6%96%A5%E9%87%8F%E5%AE%B6%E6%97%8F%E4%B8%80%E8%A7%88"><span class="toc-number">1.3.7.</span> <span class="toc-text">互斥量家族一览</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%BB%E9%94%81%EF%BC%88Deadlock%EF%BC%89"><span class="toc-number">1.4.</span> <span class="toc-text">死锁（Deadlock）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%88%90%E5%9B%A0%EF%BC%9AAB-BA-%E5%BD%A2%E5%BC%8F%E7%9A%84%E5%8A%A0%E9%94%81%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.4.1.</span> <span class="toc-text">成因：AB-BA 形式的加锁顺序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%B8%8D%E5%9C%A8%E6%8C%81%E6%9C%89%E9%94%81%E6%9C%9F%E9%97%B4%E7%94%B3%E8%AF%B7%E7%AC%AC%E4%BA%8C%E6%8A%8A%E9%94%81"><span class="toc-number">1.4.2.</span> <span class="toc-text">解法一：不在持有锁期间申请第二把锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%85%A8%E5%B1%80%E7%BB%9F%E4%B8%80%E7%9A%84%E5%8A%A0%E9%94%81%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.4.3.</span> <span class="toc-text">解法二：全局统一的加锁顺序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%89%EF%BC%9Astd-lock-%E4%B8%8E-std-scoped-lock"><span class="toc-number">1.4.4.</span> <span class="toc-text">解法三：std::lock 与 std::scoped_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%90%8C%E4%B8%80%E7%BA%BF%E7%A8%8B%E9%87%8D%E5%A4%8D%E5%8A%A0%E9%94%81%EF%BC%9A%E8%87%AA%E6%AD%BB%E9%94%81"><span class="toc-number">1.4.5.</span> <span class="toc-text">同一线程重复加锁：自死锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="toc-number">1.4.6.</span> <span class="toc-text">工程检查清单</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-number">1.5.</span> <span class="toc-text">线程安全的数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BB%8E%E2%80%9D%E8%83%BD%E7%94%A8%E2%80%9D%E5%88%B0%E2%80%9D%E5%AE%89%E5%85%A8%E2%80%9D%EF%BC%9A%E5%B0%81%E8%A3%85%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-number">1.5.1.</span> <span class="toc-text">从”能用”到”安全”：封装的意义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#const-%E6%AD%A3%E7%A1%AE%E6%80%A7%EF%BC%9Amutable-%E7%9A%84%E5%BF%85%E8%A6%81%E6%80%A7"><span class="toc-number">1.5.2.</span> <span class="toc-text">const 正确性：mutable 的必要性</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E9%94%81%EF%BC%9Astd-shared-mutex-%E4%B8%8E-std-shared-lock"><span class="toc-number">1.5.3.</span> <span class="toc-text">读写锁：std::shared_mutex 与 std::shared_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BF%E9%97%AE%E8%80%85%EF%BC%88Accessor%EF%BC%89%E6%A8%A1%E5%BC%8F%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%8A%A0%E9%94%81%EF%BC%8C%E6%89%B9%E9%87%8F%E8%AE%BF%E9%97%AE"><span class="toc-number">1.5.4.</span> <span class="toc-text">访问者（Accessor）模式：一次加锁，批量访问</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%AB%9E%E4%BA%89%E6%A3%80%E6%B5%8B%EF%BC%9AThreadSanitizer%EF%BC%8CTSan"><span class="toc-number">2.</span> <span class="toc-text">数据竞争检测：ThreadSanitizer，TSan</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-number">2.1.</span> <span class="toc-text">使用方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E5%91%8A%E8%A7%A3%E8%AF%BB"><span class="toc-number">2.2.</span> <span class="toc-text">报告解读</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-number">2.3.</span> <span class="toc-text">局限性</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/" title="CH7 C++17多线程同步基础与TSan（2）">CH7 C++17多线程同步基础与TSan（2）</a><time datetime="2026-12-02T11:00:00.000Z" title="发表于 2026-12-02 11:00:00">2026-12-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/" title="CH6 C++17多线程同步基础与TSan（1）">CH6 C++17多线程同步基础与TSan（1）</a><time datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 12:00:00">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/CH5%20STL%E6%A0%B8%E5%BF%83%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/" title="CH5 STL核心容器底层">CH5 STL核心容器底层</a><time datetime="2026-11-30T22:00:00.000Z" title="发表于 2026-11-30 22:00:00">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/29/CH4%20%E5%8F%B3%E5%80%BC%E5%BC%95%E7%94%A8%E3%80%81%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89%E4%B8%8ELambda/" title="CH4 右值引用、移动语义与Lambda">CH4 右值引用、移动语义与Lambda</a><time datetime="2026-11-29T13:00:00.000Z" title="发表于 2026-11-29 13:00:00">2026-11-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/" title="CH3 RAII与智能指针">CH3 RAII与智能指针</a><time datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Alex Yuan</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io">Alex Yuan</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/">https://pink-demon.github.io/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://pink-demon.github.io" target="_blank">Welcome to Alex's blog!</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/IMG_20261126_233659.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/" title="CH7 C++17多线程同步基础与TSan（2）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">CH7 C++17多线程同步基础与TSan（2）</div></div><div class="info-2"><div class="info-item-1">多线程同步基础（下） 异步（&lt;future&gt;） std::thread 只解决&quot;任务如何并发执行&quot;，不解决&quot;结果如何取回&quot;与&quot;异常如何传播&quot;。&lt;future&gt; 这一组设施把任务提交与结果获取解耦：提交方立刻拿到一个 std::future 凭证，稍后通过它阻塞等待并取回结果。 三种异步任务提交方式   std::async：由标准库托管线程 123456789101112131415161718192021222324#include &lt;chrono&gt;#include &lt;future&gt;#include &lt;iostream&gt;#include &lt;string&gt;#include &lt;thread&gt;std::string download(std::string file) &#123;    for (int i = 0; i &lt; 10; ++i) &#123;        std::cout &lt;&lt; &quot;Downloa...</div></div></div></a><a class="pagination-related" href="/2026/11/30/CH5%20STL%E6%A0%B8%E5%BF%83%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/" title="CH5 STL核心容器底层"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">CH5 STL核心容器底层</div></div><div class="info-2"><div class="info-item-1">std::vector std::vector 是封装动态大小连续数组的顺序容器（头文件 &lt;vector&gt;）。所有元素在内存中严格连续存放，支持通过指针算术进行 O(1)O(1)O(1) 随机访问，具有极佳的 CPU Cache 空间局部性。 底层结构与扩容机制   三指针内存模型 主流标准库实现（如 GCC libstdc++）中，std::vector&lt;T&gt; 对象本身通常包含 3 个指针（64 位平台 sizeof == 24 字节）：  _M_start：指向已分配连续内存的起始位置； _M_finish：指向当前最后一个有效元素的下一个位置（size() = _M_finish - _M_start）； _M_end_of_storage：指向已分配内存缓冲区的末尾位置（capacity() = _M_end_of_storage - _M_start）。    几何级数扩容与均摊复杂度 当执行插入操作且 size() == capacity() 时，容器会申请一块更大的连续堆内存，迁移旧元素（若元素移动构造函数标记了 noexcept 则调用移动...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/IMG_20261126_233659.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Alex Yuan</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/pink-demon"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%EF%BC%88%E4%B8%8A%EF%BC%89"><span class="toc-number">1.</span> <span class="toc-text">多线程同步基础（上）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#C-%E6%97%B6%E9%92%9F%EF%BC%88-chrono-%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">C++ 时钟（&lt;chrono&gt;）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%8A%BD%E8%B1%A1%E4%B8%8E%E5%B8%B8%E7%94%A8-API"><span class="toc-number">1.1.1.</span> <span class="toc-text">核心抽象与常用 API</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E7%94%A8%E6%B3%95"><span class="toc-number">1.1.2.</span> <span class="toc-text">高频工程场景用法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%EF%BC%88std-thread-%E4%B8%8E-std-jthread%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">线程（std::thread 与 std::jthread）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-number">1.2.1.</span> <span class="toc-text">基本概念</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E4%B8%8E%E9%93%BE%E6%8E%A5%EF%BC%9A%E7%BA%BF%E7%A8%8B%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-number">1.2.2.</span> <span class="toc-text">编译与链接：线程库配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-API"><span class="toc-number">1.2.3.</span> <span class="toc-text">常用 API</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%EF%BC%9Astd-ref-%E4%B8%8E-std-cref"><span class="toc-number">1.2.4.</span> <span class="toc-text">参数传递：std::ref 与 std::cref</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E6%9D%83%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86"><span class="toc-number">1.2.5.</span> <span class="toc-text">所有权与生命周期管理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%92%E6%96%A5%E9%87%8F%EF%BC%88-mutex-%EF%BC%89"><span class="toc-number">1.3.</span> <span class="toc-text">互斥量（&lt;mutex&gt;）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%AB%9E%E4%BA%89%E4%B8%8E%E4%B8%B4%E7%95%8C%E5%8C%BA"><span class="toc-number">1.3.1.</span> <span class="toc-text">数据竞争与临界区</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#std-mutex-%E7%9A%84%E5%9F%BA%E6%9C%AC%E8%AF%AD%E4%B9%89"><span class="toc-number">1.3.2.</span> <span class="toc-text">std::mutex 的基本语义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RAII-%E9%94%81%E7%B1%BB%E5%9E%8B%E5%AF%B9%E6%AF%94"><span class="toc-number">1.3.3.</span> <span class="toc-text">RAII 锁类型对比</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E6%A0%87%E7%AD%BE%EF%BC%9Adefer-lock-try-to-lock-adopt-lock"><span class="toc-number">1.3.4.</span> <span class="toc-text">构造标签：defer_lock &#x2F; try_to_lock &#x2F; adopt_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%9D%9E%E9%98%BB%E5%A1%9E%E4%B8%8E%E9%99%90%E6%97%B6%E5%8A%A0%E9%94%81"><span class="toc-number">1.3.5.</span> <span class="toc-text">非阻塞与限时加锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8C%89%E5%AF%B9%E8%B1%A1%E5%88%92%E5%88%86%E9%94%81%E7%B2%92%E5%BA%A6"><span class="toc-number">1.3.6.</span> <span class="toc-text">按对象划分锁粒度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BA%92%E6%96%A5%E9%87%8F%E5%AE%B6%E6%97%8F%E4%B8%80%E8%A7%88"><span class="toc-number">1.3.7.</span> <span class="toc-text">互斥量家族一览</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%BB%E9%94%81%EF%BC%88Deadlock%EF%BC%89"><span class="toc-number">1.4.</span> <span class="toc-text">死锁（Deadlock）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%88%90%E5%9B%A0%EF%BC%9AAB-BA-%E5%BD%A2%E5%BC%8F%E7%9A%84%E5%8A%A0%E9%94%81%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.4.1.</span> <span class="toc-text">成因：AB-BA 形式的加锁顺序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%80%EF%BC%9A%E4%B8%8D%E5%9C%A8%E6%8C%81%E6%9C%89%E9%94%81%E6%9C%9F%E9%97%B4%E7%94%B3%E8%AF%B7%E7%AC%AC%E4%BA%8C%E6%8A%8A%E9%94%81"><span class="toc-number">1.4.2.</span> <span class="toc-text">解法一：不在持有锁期间申请第二把锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%85%A8%E5%B1%80%E7%BB%9F%E4%B8%80%E7%9A%84%E5%8A%A0%E9%94%81%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.4.3.</span> <span class="toc-text">解法二：全局统一的加锁顺序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E6%B3%95%E4%B8%89%EF%BC%9Astd-lock-%E4%B8%8E-std-scoped-lock"><span class="toc-number">1.4.4.</span> <span class="toc-text">解法三：std::lock 与 std::scoped_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%90%8C%E4%B8%80%E7%BA%BF%E7%A8%8B%E9%87%8D%E5%A4%8D%E5%8A%A0%E9%94%81%EF%BC%9A%E8%87%AA%E6%AD%BB%E9%94%81"><span class="toc-number">1.4.5.</span> <span class="toc-text">同一线程重复加锁：自死锁</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="toc-number">1.4.6.</span> <span class="toc-text">工程检查清单</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-number">1.5.</span> <span class="toc-text">线程安全的数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BB%8E-%E8%83%BD%E7%94%A8-%E5%88%B0-%E5%AE%89%E5%85%A8-%EF%BC%9A%E5%B0%81%E8%A3%85%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-number">1.5.1.</span> <span class="toc-text">从&quot;能用&quot;到&quot;安全&quot;：封装的意义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#const-%E6%AD%A3%E7%A1%AE%E6%80%A7%EF%BC%9Amutable-%E7%9A%84%E5%BF%85%E8%A6%81%E6%80%A7"><span class="toc-number">1.5.2.</span> <span class="toc-text">const 正确性：mutable 的必要性</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E9%94%81%EF%BC%9Astd-shared-mutex-%E4%B8%8E-std-shared-lock"><span class="toc-number">1.5.3.</span> <span class="toc-text">读写锁：std::shared_mutex 与 std::shared_lock</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BF%E9%97%AE%E8%80%85%EF%BC%88Accessor%EF%BC%89%E6%A8%A1%E5%BC%8F%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%8A%A0%E9%94%81%EF%BC%8C%E6%89%B9%E9%87%8F%E8%AE%BF%E9%97%AE"><span class="toc-number">1.5.4.</span> <span class="toc-text">访问者（Accessor）模式：一次加锁，批量访问</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%AB%9E%E4%BA%89%E6%A3%80%E6%B5%8B%EF%BC%9AThreadSanitizer%EF%BC%8CTSan"><span class="toc-number">2.</span> <span class="toc-text">数据竞争检测：ThreadSanitizer，TSan</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-number">2.1.</span> <span class="toc-text">使用方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E5%91%8A%E8%A7%A3%E8%AF%BB"><span class="toc-number">2.2.</span> <span class="toc-text">报告解读</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-number">2.3.</span> <span class="toc-text">局限性</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/" title="CH7 C++17多线程同步基础与TSan（2）">CH7 C++17多线程同步基础与TSan（2）</a><time datetime="2026-12-02T11:00:00.000Z" title="发表于 2026-12-02 11:00:00">2026-12-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/" title="CH6 C++17多线程同步基础与TSan（1）">CH6 C++17多线程同步基础与TSan（1）</a><time datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 12:00:00">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/CH5%20STL%E6%A0%B8%E5%BF%83%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/" title="CH5 STL核心容器底层">CH5 STL核心容器底层</a><time datetime="2026-11-30T22:00:00.000Z" title="发表于 2026-11-30 22:00:00">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/29/CH4%20%E5%8F%B3%E5%80%BC%E5%BC%95%E7%94%A8%E3%80%81%E7%A7%BB%E5%8A%A8%E8%AF%AD%E4%B9%89%E4%B8%8ELambda/" title="CH4 右值引用、移动语义与Lambda">CH4 右值引用、移动语义与Lambda</a><time datetime="2026-11-29T13:00:00.000Z" title="发表于 2026-11-29 13:00:00">2026-11-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/28/CH3%20RAII%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88/" title="CH3 RAII与智能指针">CH3 RAII与智能指针</a><time datetime="2026-11-28T16:00:00.000Z" title="发表于 2026-11-28 16:00:00">2026-11-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Alex Yuan</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(async () => {
+  const showKatex = () => {
+    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
+  }
+
+  if (!window.katex_js_css) {
+    window.katex_js_css = true
+    try {
+      await btf.getCSS('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css')
+      if (false) {
+        await btf.getScript('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/copy-tex.min.js')
+      }
+    } catch (e) {
+      console.error('[katex] failed to load assets, showing formulas anyway:', e)
+    }
+  }
+
+  showKatex()
+  btf.addGlobalFn('encrypt', showKatex, 'katex')
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
