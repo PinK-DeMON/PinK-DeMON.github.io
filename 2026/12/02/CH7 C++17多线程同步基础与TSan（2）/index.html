@@ -7,7 +7,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp">
 <meta property="article:published_time" content="2026-12-02T11:00:00.000Z">
-<meta property="article:modified_time" content="2026-12-06T03:16:08.584Z">
+<meta property="article:modified_time" content="2026-12-06T07:01:11.985Z">
 <meta property="article:author" content="Alex Yuan">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp"><script type="application/ld+json">{
@@ -17,7 +17,7 @@
   "url": "https://pink-demon.github.io/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/",
   "image": "https://pink-demon.github.io/img/IMG_20261126_233659.webp",
   "datePublished": "2026-12-02T11:00:00.000Z",
-  "dateModified": "2026-12-06T03:16:08.584Z",
+  "dateModified": "2026-12-06T07:01:11.985Z",
   "author": [
     {
       "@type": "Person",
@@ -204,7 +204,7 @@
   isHighlightShrink: false,
   isToc: true,
   pageType: 'post'
-}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH7 C++17多线程同步基础与TSan（2）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH7 C++17多线程同步基础与TSan（2）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-02T11:00:00.000Z" title="发表于 2026-12-02 11:00:00">2026-12-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-06T03:16:08.584Z" title="更新于 2026-12-06 03:16:08">2026-12-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="多线程同步基础（下）">多线程同步基础（下）</h2>
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">CH7 C++17多线程同步基础与TSan（2）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">CH7 C++17多线程同步基础与TSan（2）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-02T11:00:00.000Z" title="发表于 2026-12-02 11:00:00">2026-12-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-06T07:01:11.985Z" title="更新于 2026-12-06 07:01:11">2026-12-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Modern-C/">Modern C++</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="多线程同步基础（下）">多线程同步基础（下）</h2>
 <h3 id="异步（-future-）">异步（<code>&lt;future&gt;</code>）</h3>
 <p><code>std::thread</code> 只解决&quot;任务如何并发执行&quot;，不解决&quot;结果如何取回&quot;与&quot;异常如何传播&quot;。<code>&lt;future&gt;</code> 这一组设施把<strong>任务提交</strong>与<strong>结果获取</strong>解耦：提交方立刻拿到一个 <code>std::future</code> 凭证，稍后通过它阻塞等待并取回结果。</p>
 <h4 id="三种异步任务提交方式">三种异步任务提交方式</h4>
