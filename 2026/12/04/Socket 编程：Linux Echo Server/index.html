@@ -1,0 +1,587 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Socket 编程：Linux Echo Server | Welcome to Alex's blog!</title><meta name="author" content="Alex Yuan"><meta name="copyright" content="Alex Yuan"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Socket 编程基础 字节序 字节序就是大于一个字节的数值类型在内存中的字节存放顺序。注意，以单字节为编码单元的字符串（ASCII &#x2F; UTF-8，即 C&#x2F;C++ 常规的 char[] &#x2F; std::string）没有字节序问题；而多字节编码单元的字符串（如 UTF-16、UTF-32）仍存在字节序问题。  大端序：网络字节序  数据的低字节存储在高地址，高字节存储在低地址。 TCP&#x2F;IP 协议">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Socket 编程：Linux Echo Server">
+<meta property="og:url" content="https://pink-demon.github.io/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/index.html">
+<meta property="og:site_name" content="Welcome to Alex&#39;s blog!">
+<meta property="og:description" content="Socket 编程基础 字节序 字节序就是大于一个字节的数值类型在内存中的字节存放顺序。注意，以单字节为编码单元的字符串（ASCII &#x2F; UTF-8，即 C&#x2F;C++ 常规的 char[] &#x2F; std::string）没有字节序问题；而多字节编码单元的字符串（如 UTF-16、UTF-32）仍存在字节序问题。  大端序：网络字节序  数据的低字节存储在高地址，高字节存储在低地址。 TCP&#x2F;IP 协议">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp">
+<meta property="article:published_time" content="2026-12-04T00:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T06:37:49.204Z">
+<meta property="article:author" content="Alex Yuan">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://pink-demon.github.io/img/IMG_20261126_233659.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Socket 编程：Linux Echo Server",
+  "url": "https://pink-demon.github.io/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/",
+  "image": "https://pink-demon.github.io/img/IMG_20261126_233659.webp",
+  "datePublished": "2026-12-04T00:00:00.000Z",
+  "dateModified": "2026-12-08T06:37:49.204Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Alex Yuan",
+      "url": "https://pink-demon.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://pink-demon.github.io/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Socket 编程：Linux Echo Server',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/1795707621441.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Welcome to Alex's blog!</span></a><a class="nav-page-title" href="/"><span class="site-name">Socket 编程：Linux Echo Server</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">Socket 编程：Linux Echo Server</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-04T00:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-08T06:37:49.204Z" title="更新于 2026-12-08 06:37:49">2026-12-08</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/mini-kv-server/">mini-kv-server</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="Socket-编程基础">Socket 编程基础</h2>
+<h3 id="字节序">字节序</h3>
+<p>字节序就是大于一个字节的数值类型在内存中的字节存放顺序。注意，<strong>以单字节为编码单元的字符串（ASCII / UTF-8，即 C/C++ 常规的 <code>char[]</code> / <code>std::string</code>）没有字节序问题</strong>；而多字节编码单元的字符串（如 UTF-16、UTF-32）仍存在字节序问题。</p>
+<ul>
+<li>大端序：<strong>网络字节序</strong>
+<ul>
+<li>数据的低字节存储在高地址，高字节存储在低地址。</li>
+<li><strong>TCP/IP 协议首部中的多字节字段（IP 地址、端口号、序号、校验和等）统一规定为大端存储</strong>；而应用层收发的业务载荷（Payload）按原始字节流传输，若包含多字节二进制整数则需由应用层协议自行约定字节序。</li>
+</ul>
+</li>
+<li>主机字节序（x86-64 等主流平台为<strong>小端序</strong>）
+<ul>
+<li>小端序中，数据的低字节存储在低地址，高字节存储在高地址（部分架构如大端 MIPS / SPARC 主机字节序为大端）。</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">// 有一个 16 进制的数, 有 32 位 (int): 0xab5c01ff, 需要将其拆分为 4 份</span><br><span class="line">                 内存低地址位                内存的高地址位</span><br><span class="line">---------------------------------------------------------------------------&gt;</span><br><span class="line">小端:         0xff        0x01        0x5c        0xab</span><br><span class="line">大端:         0xab        0x5c        0x01        0xff</span><br></pre></td></tr></table></figure>
+<p>可以使用以下 API 将网络字节序和主机字节序相互转换：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;arpa/inet.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 这套 API 主要用于网络通信过程中整型 IP 和端口的字节序转换</span></span><br><span class="line"><span class="comment">// 将一个短整型从主机字节序 -&gt; 网络字节序</span></span><br><span class="line"><span class="type">uint16_t</span> <span class="title function_">htons</span><span class="params">(<span class="type">uint16_t</span> hostshort)</span>;		<span class="comment">// 转换端口号（16 位无符号短整型）</span></span><br><span class="line"><span class="comment">// 将一个整型从主机字节序 -&gt; 网络字节序</span></span><br><span class="line"><span class="type">uint32_t</span> <span class="title function_">htonl</span><span class="params">(<span class="type">uint32_t</span> hostlong)</span>;		<span class="comment">// 转换 IPv4 地址（32 位无符号整型）</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 将一个短整型从网络字节序 -&gt; 主机字节序</span></span><br><span class="line"><span class="type">uint16_t</span> <span class="title function_">ntohs</span><span class="params">(<span class="type">uint16_t</span> netshort)</span>;</span><br><span class="line"><span class="comment">// 将一个整型从网络字节序 -&gt; 主机字节序</span></span><br><span class="line"><span class="type">uint32_t</span> <span class="title function_">ntohl</span><span class="params">(<span class="type">uint32_t</span> netlong)</span>;</span><br></pre></td></tr></table></figure>
+<h3 id="IP-地址转换">IP 地址转换</h3>
+<p>虽然 IPv4 地址在底层是一个 32 位无符号整数，但在配置与日志中通常<strong>使用点分十进制文本字符串来描述</strong>。点分十进制字符串属于人类可读的文本格式（Presentation，不存在所谓“小端字符串”或“主机字节序字符串”）。下面两个函数用于<strong>在可读文本格式与网络字节序（大端）二进制地址结构之间互转</strong>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;arpa/inet.h&gt;</span></span></span><br><span class="line"><span class="comment">// Presentation -&gt; Network：将可读 IP 字符串转换为网络字节序（大端）二进制地址</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">inet_pton</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">char</span> *src, <span class="type">void</span> *dst)</span>; </span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int af</code>：地址族，包含 IPv4 &amp; IPv6
+<ul>
+<li><code>AF_INET</code>：IPv4 格式的地址（<code>dst</code> 指向 <code>struct in_addr</code>）</li>
+<li><code>AF_INET6</code>：IPv6 格式的地址（<code>dst</code> 指向 <code>struct in6_addr</code>）</li>
+</ul>
+</li>
+<li><code>const char *src</code>：传入参数，可读的 IP 地址字符串，例如 <code>&quot;127.0.0.1&quot;</code></li>
+<li><code>void *dst</code>：传出参数，将转换得到的网络字节序（大端）二进制 IP 写入 <code>dst</code> 指向的内存（结果已是网络序，无需再调用 <code>htonl</code>）</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>1</code>；若 <code>src</code> 不是合法的 IP 字符串格式返回 <code>0</code>；若 <code>af</code> 不被支持返回 <code>-1</code> 并设置 <code>errno = EAFNOSUPPORT</code>。</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Network -&gt; Presentation：将网络字节序（大端）二进制地址转换为可读 IP 字符串</span></span><br><span class="line"><span class="type">const</span> <span class="type">char</span> *<span class="title function_">inet_ntop</span><span class="params">(<span class="type">int</span> af, <span class="type">const</span> <span class="type">void</span> *src, <span class="type">char</span> *dst, <span class="type">socklen_t</span> size)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int af</code>：地址族，包含 IPv4 &amp; IPv6
+<ul>
+<li><code>AF_INET</code>：IPv4 格式的地址（<code>src</code> 指向 <code>struct in_addr</code>）</li>
+<li><code>AF_INET6</code>：IPv6 格式的地址（<code>src</code> 指向 <code>struct in6_addr</code>）</li>
+</ul>
+</li>
+<li><code>const void *src</code>：传入参数，指向网络字节序（大端）二进制 IP 地址结构</li>
+<li><code>char *dst</code>：传出参数，将转换得到的可读 IP 字符串写入 <code>dst</code> 指定的缓冲区</li>
+<li><code>socklen_t size</code>：指定缓冲区 <code>dst</code> 的最大可写字节数（IPv4 推荐 <code>INET_ADDRSTRLEN</code>，IPv6 推荐 <code>INET6_ADDRSTRLEN</code>）</li>
+</ol>
+</li>
+<li>返回值：成功返回转换得到的字符串地址（即 <code>dst</code> 指向的地址），失败返回空指针 <code>NULL</code>。</li>
+</ul>
+<blockquote>
+<p>前面提到的 <code>htonl</code> 和 <code>ntohl</code> 用于<strong>整型 IP（如宏 <code>INADDR_ANY</code>、<code>INADDR_LOOPBACK</code>）与网络字节序整型</strong>之间的转换，不处理字符串。</p>
+</blockquote>
+<h3 id="sockaddr-的数据结构"><code>sockaddr</code> 的数据结构</h3>
+<img src="Socket 编程：Linux Echo Server/sockaddr.png" alt="Image 11 of 13" style="zoom: 80%;" />
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 通用协议地址外壳（16 字节），用于 bind/connect/accept 等统一指针参数，直接填写不直观</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">sockaddr</span> &#123;</span></span><br><span class="line">	<span class="type">sa_family_t</span> sa_family;       <span class="comment">// 地址族协议（如 AF_INET / AF_INET6 / AF_UNIX）</span></span><br><span class="line">	<span class="type">char</span>        sa_data[<span class="number">14</span>];     <span class="comment">// 14 字节通用地址原始字节区（映射到 IPv4 时为 2B 端口 + 4B IP + 8B 占位）</span></span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="type">unsigned</span> <span class="type">short</span>  <span class="type">uint16_t</span>;</span><br><span class="line"><span class="keyword">typedef</span> <span class="type">unsigned</span> <span class="type">int</span>    <span class="type">uint32_t</span>;</span><br><span class="line"><span class="keyword">typedef</span> <span class="type">uint16_t</span> <span class="type">in_port_t</span>;</span><br><span class="line"><span class="keyword">typedef</span> <span class="type">uint32_t</span> <span class="type">in_addr_t</span>;</span><br><span class="line"><span class="keyword">typedef</span> <span class="type">unsigned</span> <span class="type">short</span> <span class="type">int</span> <span class="type">sa_family_t</span>;</span><br><span class="line"><span class="meta">#<span class="keyword">define</span> __SOCKADDR_COMMON_SIZE (sizeof (unsigned short int))</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">in_addr</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">in_addr_t</span> s_addr;</span><br><span class="line">&#125;;  </span><br><span class="line"></span><br><span class="line"><span class="comment">// IPv4 专用地址结构体：sizeof(struct sockaddr) == sizeof(struct sockaddr_in) == 16</span></span><br><span class="line"><span class="comment">// 注意：IPv6 应使用独立的 struct sockaddr_in6（28 字节），不能把 AF_INET6 填入 sockaddr_in</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">sockaddr_in</span></span></span><br><span class="line"><span class="class">&#123;</span></span><br><span class="line">    <span class="type">sa_family_t</span> sin_family;		<span class="comment">/* 地址族协议: 固定为 AF_INET */</span></span><br><span class="line">    <span class="type">in_port_t</span> sin_port;		    <span class="comment">/* 端口, 2字节 -&gt; 大端（网络字节序） */</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">in_addr</span> <span class="title">sin_addr</span>;</span>	<span class="comment">/* IPv4 地址, 4字节 -&gt; 大端（网络字节序） */</span></span><br><span class="line">    <span class="comment">/* 补齐至 16 字节以与 struct sockaddr 等长，使用前应通过 sockaddr_in addr&#123;&#125;; 清零 */</span></span><br><span class="line">    <span class="type">unsigned</span> <span class="type">char</span> sin_zero[<span class="keyword">sizeof</span> (<span class="keyword">struct</span> sockaddr) - <span class="keyword">sizeof</span>(sin_family) -</span><br><span class="line">               <span class="keyword">sizeof</span> (<span class="type">in_port_t</span>) - <span class="keyword">sizeof</span> (<span class="keyword">struct</span> in_addr)];</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h3 id="套接字函数">套接字函数</h3>
+<p>按头文件自包含（IWYU）原则，应显式包含实际用到的系统头文件：<code>&lt;sys/socket.h&gt;</code>（核心套接字函数）、<code>&lt;netinet/in.h&gt;</code>（<code>sockaddr_in</code>、<code>IPPROTO_TCP</code>）、<code>&lt;netinet/tcp.h&gt;</code>（<code>TCP_NODELAY</code>）、<code>&lt;arpa/inet.h&gt;</code>（字节序与 IP 转换）、<code>&lt;unistd.h&gt;</code>（<code>read</code> / <code>write</code> / <code>close</code>）、<code>&lt;fcntl.h&gt;</code>（<code>fcntl</code>），不要依赖头文件之间的隐式间接包含。</p>
+<h4 id="创建套接字">创建套接字</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 创建一个套接字</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">socket</span><span class="params">(<span class="type">int</span> domain, <span class="type">int</span> type, <span class="type">int</span> protocol)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int domain</code>：使用的地址族，如 <code>AF_INET</code>（IPv4）、<code>AF_INET6</code>（IPv6）、<code>AF_UNIX</code>（本地域套接字）</li>
+<li><code>int type</code>：套接字类型，Linux 下可按位或上 <code>SOCK_NONBLOCK</code>、<code>SOCK_CLOEXEC</code>
+<ul>
+<li><code>SOCK_STREAM</code>：面向连接的可靠字节流协议（TCP）</li>
+<li><code>SOCK_DGRAM</code>：无连接的数据报协议（UDP）</li>
+</ul>
+</li>
+<li><code>int protocol</code>：默认传入 <code>0</code>，使用对应类型的默认协议（流式传输默认 TCP，数据报默认 UDP）。</li>
+</ol>
+</li>
+<li>返回值：成功返回用于套接字通信的文件描述符 <code>int fd</code>（<code>&gt;= 0</code>），失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="配置与查询套接字选项">配置与查询套接字选项</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">setsockopt</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">int</span> level, <span class="type">int</span> optname, <span class="type">const</span> <span class="type">void</span> *optval, <span class="type">socklen_t</span> optlen)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">getsockopt</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">int</span> level, <span class="type">int</span> optname, <span class="type">void</span> *optval, <span class="type">socklen_t</span> *optlen)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：目标套接字文件描述符</li>
+<li><code>int level</code>：选项所属协议层
+<ul>
+<li><code>SOL_SOCKET</code>：通用套接字层（如 <code>SO_REUSEADDR</code>、<code>SO_REUSEPORT</code>、<code>SO_ERROR</code>、<code>SO_RCVBUF</code>、<code>SO_SNDBUF</code>）</li>
+<li><code>IPPROTO_TCP</code>：TCP 协议层（如 <code>TCP_NODELAY</code>）</li>
+</ul>
+</li>
+<li><code>int optname</code>：具体选项名（整型宏）
+<ul>
+<li><code>SO_REUSEADDR</code>：允许立即复用处于 <code>TIME_WAIT</code> 状态的本地端口（必须在 <code>bind()</code> 之前设置）</li>
+<li><code>SO_REUSEPORT</code>：允许多个套接字绑定同一 <code>IP:Port</code> 并由内核做负载均衡（必须在 <code>bind()</code> 之前设置）</li>
+<li><code>TCP_NODELAY</code>：关闭 Nagle 算法，消除小包与延迟 ACK 叠加造成的延迟毛刺</li>
+<li><code>SO_ERROR</code>（配合 <code>getsockopt</code>）：获取并清除套接字上异步发生的错误码（常用于非阻塞 <code>connect</code> 检测结果）</li>
+</ul>
+</li>
+<li><code>const void *optval</code> / <code>void *optval</code>：指向选项值的内存地址（布尔开关类选项必须传入 <code>int</code> 变量的地址 <code>&amp;opt</code>，不可传 1 字节 <code>bool</code>）</li>
+<li><code>socklen_t optlen</code> / <code>socklen_t *optlen</code>：选项值的字节长度（<code>setsockopt</code> 按值传入 <code>sizeof(opt)</code>；<code>getsockopt</code> 为输入-输出指针参数）</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>，失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="将文件描述符绑定到本地-IP-与端口">将文件描述符绑定到本地 IP 与端口</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 将文件描述符和本机网卡的 IP 与端口进行绑定</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">bind</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">const</span> <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> addrlen)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：通过 <code>socket()</code> 调用得到的监听文件描述符</li>
+<li><code>const struct sockaddr *addr</code>：传入参数，指定要监听的<strong>本机网卡 IP</strong>（<code>INADDR_ANY</code> 即 <code>0.0.0.0</code> 表示本机所有网卡）与端口信息，<strong>IP 和端口均须为网络字节序</strong></li>
+<li><code>socklen_t addrlen</code>：参数 <code>addr</code> 所指向的具体地址结构体大小（IPv4 传 <code>sizeof(struct sockaddr_in)</code>，IPv6 传 <code>sizeof(struct sockaddr_in6)</code>；切勿对 <code>const struct sockaddr *</code> 指针本身取 <code>sizeof</code>，否则在 64 位平台上会得到指针大小 8 字节导致调用失败）</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>，失败返回 <code>-1</code> 并设置 <code>errno</code>（如端口被占用时为 <code>EADDRINUSE</code>）。</li>
+</ul>
+<h4 id="将套接字切换为被动监听状态">将套接字切换为被动监听状态</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">listen</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">int</span> backlog)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：调用 <code>socket()</code> 并完成 <code>bind()</code> 绑定的文件描述符</li>
+<li><code>int backlog</code>：内核全连接队列（Accept Queue）的最大长度提示，实际值受内核参数 <code>net.core.somaxconn</code> 限制；填入 <code>SOMAXCONN</code>（Linux 5.4+ 默认通常为 4096）即可</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>，失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="等待并接受客户端连接">等待并接受客户端连接</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">accept</span> <span class="params">(<span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> *addrlen)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">accept4</span><span class="params">(<span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> *addrlen, <span class="type">int</span> flags)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：处于监听状态的 <code>listen_fd</code></li>
+<li><code>struct sockaddr *addr</code>：传出参数，由内核回填连入客户端的源 IP 与源端口信息（若不关心可传 <code>nullptr</code>）</li>
+<li><code>socklen_t *addrlen</code>：<strong>输入-输出参数</strong>（指针），调用前必须初始化为 <code>sizeof(client_addr)</code>，返回时内核会将其改写为实际写入的地址长度</li>
+<li>（<code>accept4</code> 专属）<code>int flags</code>：Linux 扩展标志位，可传入 <code>SOCK_NONBLOCK | SOCK_CLOEXEC</code>，在一次系统调用内原子地将新返回的 <code>conn_fd</code> 设为非阻塞并开启 <code>close-on-exec</code></li>
+</ol>
+</li>
+<li>返回值：成功返回新分配的连接文件描述符 <code>conn_fd</code>（<code>&gt;= 0</code>），失败返回 <code>-1</code> 并设置 <code>errno</code>（非阻塞 <code>listen_fd</code> 下全连接队列为空返回 <code>EAGAIN</code> / <code>EWOULDBLOCK</code>）。</li>
+</ul>
+<blockquote>
+<p>注意：<code>accept()</code> / <code>accept4()</code> 自身是否阻塞，取决于参数 <code>sockfd</code>（即 <code>listen_fd</code>）是否设置了 <code>O_NONBLOCK</code>。默认 <code>listen_fd</code> 不带 <code>SOCK_NONBLOCK</code>，因此在全连接队列为空时会阻塞等待；而 <code>accept4()</code> 第 4 参数里的 <code>SOCK_NONBLOCK</code> 设置的是<strong>新返回的 <code>conn_fd</code></strong> 的非阻塞属性。</p>
+</blockquote>
+<h4 id="接收数据-发送数据">接收数据 &amp; 发送数据</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">ssize_t</span> <span class="title function_">read</span><span class="params">(<span class="type">int</span> fd, <span class="type">void</span> *buf, <span class="type">size_t</span> count)</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">recv</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int fd</code> / <code>int sockfd</code>：用于通信的已连接描述符 <code>conn_fd</code>（<code>read</code> 适用于任意 fd，<code>recv</code> 仅适用于 Socket）</li>
+<li><code>void *buf</code>：指向用户态接收缓冲区</li>
+<li><code>size_t count</code> / <code>size_t len</code>：本次最多读取的字节数（缓冲区大小）</li>
+<li><code>int flags</code>（<code>recv</code> 专属）：一般传 <code>0</code>（此时与 <code>read</code> 等价）；常用标志包括 <code>MSG_PEEK</code>（只查看不从内核缓冲区移除）、<code>MSG_DONTWAIT</code>（仅本次非阻塞）</li>
+</ol>
+</li>
+<li>返回值（必须用有符号 <code>ssize_t</code> 接收）：
+<ul>
+<li><code>&gt; 0</code>：实际读取的字节数；</li>
+<li><code>== 0</code>：收到对端 <code>FIN</code>（EOF），表示对端已正常关闭写通道；</li>
+<li><code>== -1</code>：需检查 <code>errno</code>——<code>EINTR</code> 表示被信号中断需重试，<code>EAGAIN</code> / <code>EWOULDBLOCK</code> 表示非阻塞下内核读缓冲为空（非错误），其余为真实连接错误。</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">ssize_t</span> <span class="title function_">write</span><span class="params">(<span class="type">int</span> fd, <span class="type">const</span> <span class="type">void</span> *buf, <span class="type">size_t</span> count)</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">send</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">const</span> <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int fd</code> / <code>int sockfd</code>：用于通信的已连接描述符 <code>conn_fd</code></li>
+<li><code>const void *buf</code>：指向待发送数据的缓冲区</li>
+<li><code>size_t count</code> / <code>size_t len</code>：期望发送的字节数</li>
+<li><code>int flags</code>（<code>send</code> 专属）：一般传 <code>0</code>（与 <code>write</code> 等价）；常用标志 <strong><code>MSG_NOSIGNAL</code></strong>（仅对本次发送屏蔽 <code>SIGPIPE</code>，改由返回 <code>-1</code> 且 <code>errno = EPIPE</code> 报告，适合基础库使用）</li>
+</ol>
+</li>
+<li>返回值（必须用有符号 <code>ssize_t</code> 接收）：
+<ul>
+<li><code>&gt; 0</code>：实际拷贝进内核发送缓冲区的字节数（可能 <code>&lt; len</code> 即部分写，需循环发送剩余字节）；</li>
+<li><code>== -1</code>：需检查 <code>errno</code>——<code>EINTR</code> 重试，<code>EAGAIN</code> / <code>EWOULDBLOCK</code> 表示非阻塞下内核发送缓冲已满（非错误），<code>EPIPE</code> / <code>ECONNRESET</code> 等表示对端已异常断开。</li>
+</ul>
+</li>
+</ul>
+<h4 id="UDP-无连接数据报收发">UDP 无连接数据报收发</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">ssize_t</span> <span class="title function_">recvfrom</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags,</span></span><br><span class="line"><span class="params">                 <span class="keyword">struct</span> sockaddr *src_addr, <span class="type">socklen_t</span> *addrlen)</span>;</span><br><span class="line"><span class="type">ssize_t</span> <span class="title function_">sendto</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">const</span> <span class="type">void</span> *buf, <span class="type">size_t</span> len, <span class="type">int</span> flags,</span></span><br><span class="line"><span class="params">               <span class="type">const</span> <span class="keyword">struct</span> sockaddr *dest_addr, <span class="type">socklen_t</span> addrlen)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li>前 4 个参数与 <code>recv</code> / <code>send</code> 一致，<code>sockfd</code> 为 <code>SOCK_DGRAM</code> 类型套接字；</li>
+<li><code>src_addr</code> / <code>addrlen</code>（<code>recvfrom</code>）：传出参数，获取发送方地址与长度（<code>addrlen</code> 为输入-输出指针）；</li>
+<li><code>dest_addr</code> / <code>addrlen</code>（<code>sendto</code>）：传入参数，显式指定本次数据报的目标 IP 与端口（因 UDP 无连接，未固定四元组）。</li>
+</ol>
+</li>
+<li>返回值：成功返回实际收发的字节数，失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="（客户端）连接到指定-IP-和端口">（客户端）连接到指定 IP 和端口</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 客户端调用 connect 后，若未手动 bind，内核会自动为其分配一个随机临时本地端口</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">connect</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">const</span> <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> addrlen)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：客户端创建的通信文件描述符</li>
+<li><code>const struct sockaddr *addr</code>：传入参数，存储目标服务端的 IP 和端口信息</li>
+<li><code>socklen_t addrlen</code>：参数 <code>addr</code> 所指向的具体地址结构体大小（IPv4 传 <code>sizeof(struct sockaddr_in)</code>，IPv6 传 <code>sizeof(struct sockaddr_in6)</code>）</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>；失败返回 <code>-1</code> 并设置 <code>errno</code>（非阻塞模式下发起握手后立即返回 <code>-1</code> 且 <code>errno = EINPROGRESS</code>，后续通过 <code>epoll</code> 监听可写并调用 <code>getsockopt(SO_ERROR)</code> 确认连接结果）。</li>
+</ul>
+<h4 id="修改文件描述符属性">修改文件描述符属性</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;fcntl.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">fcntl</span><span class="params">(<span class="type">int</span> fd, <span class="type">int</span> cmd, ... <span class="comment">/* arg */</span>)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int fd</code>：目标文件描述符</li>
+<li><code>int cmd</code>：操作命令，网络编程中最常用于给已有 fd 追加非阻塞或 <code>CLOEXEC</code> 标志：
+<ul>
+<li><code>F_GETFL</code> / <code>F_SETFL</code>：读取/设置文件状态标志（如 <code>int flags = ::fcntl(fd, F_GETFL, 0); ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);</code>）</li>
+<li><code>F_GETFD</code> / <code>F_SETFD</code>：读取/设置描述符标志（如 <code>FD_CLOEXEC</code>）</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>返回值：取决于 <code>cmd</code>（如 <code>F_GETFL</code> 返回当前标志位，<code>F_SETFL</code> 成功返回 <code>0</code>），失败均返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="优雅半关闭与关闭套接字">优雅半关闭与关闭套接字</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;sys/socket.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">shutdown</span><span class="params">(<span class="type">int</span> sockfd, <span class="type">int</span> how)</span>;</span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;unistd.h&gt;</span></span></span><br><span class="line"><span class="type">int</span> <span class="title function_">close</span><span class="params">(<span class="type">int</span> fd)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数与区别：
+<ol>
+<li><code>close(fd)</code>：将内核 <code>struct file</code> 引用计数减 1，仅当引用计数归零时才真正关闭读写双向通道、触发四次挥手并回收资源（在 C++ 中应统一由 <code>FdGuard</code> 析构自动调用）；</li>
+<li><code>shutdown(sockfd, how)</code>：不释放 fd 本身，但<strong>无论引用计数多少均立即切断指定方向的连接</strong>：
+<ul>
+<li><code>SHUT_RD</code>：关闭读端，丢弃接收缓冲残余数据；</li>
+<li><code>SHUT_WR</code>：关闭写端，立即向对端发送 <code>FIN</code>（半关闭），此时仍可继续 <code>read()</code> 接收对端尚未发完的响应数据；</li>
+<li><code>SHUT_RDWR</code>：同时关闭读写两端。</li>
+</ul>
+</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>，失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h4 id="获取本端与对端地址信息">获取本端与对端地址信息</h4>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">getsockname</span><span class="params">(<span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> *addrlen)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">getpeername</span><span class="params">(<span class="type">int</span> sockfd, <span class="keyword">struct</span> sockaddr *addr, <span class="type">socklen_t</span> *addrlen)</span>;</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数：
+<ol>
+<li><code>int sockfd</code>：已绑定或已连接的套接字描述符</li>
+<li><code>struct sockaddr *addr</code>：传出参数，接收内核填充的地址结构体（<code>getsockname</code> 获取本端实际绑定的 IP/Port，常用于查询内核随机分配的临时端口；<code>getpeername</code> 获取对端 IP/Port）</li>
+<li><code>socklen_t *addrlen</code>：输入-输出参数，调用前必须初始化为结构体大小</li>
+</ol>
+</li>
+<li>返回值：成功返回 <code>0</code>，失败返回 <code>-1</code> 并设置 <code>errno</code>。</li>
+</ul>
+<h3 id="TCP-通信流程">TCP 通信流程</h3>
+<h4 id="服务端">服务端</h4>
+<ol>
+<li>**<u>创建</u>**用于监听的套接字，这个套接字是一个文件描述符：<code>int lfd = socket();</code></li>
+<li>配置套接字选项（如 <code>SO_REUSEADDR</code>、<code>SO_REUSEPORT</code>）：<code>setsockopt();</code></li>
+<li>将得到的监听文件描述符和本机网卡的 IP、端口进行**<u>绑定</u>**：<code>bind();</code></li>
+<li>设置**<u>监听</u>**（切入 <code>LISTEN</code> 状态，内核开始自动处理三次握手）：<code>listen();</code></li>
+<li>**<u>等待并接受</u>**已完成三次握手的客户端连接，得到新的通信文件描述符 <code>conn_fd</code>：<code>int cfd = accept4();</code></li>
+<li><strong><u>通信</u></strong>（可按需设置 <code>TCP_NODELAY</code>）：<code>read() / write() / recv() / send()</code></li>
+<li><strong><u>断开连接</u></strong>，关闭套接字（由 <code>FdGuard</code> 析构自动完成）：<code>close();</code></li>
+</ol>
+<p>在 TCP 的服务器端，有两类文件描述符：</p>
+<ol>
+<li><strong>监听</strong>的文件描述符 <code>listen_fd</code>
+<ul>
+<li>常规单 Reactor 只需一个（开启 <code>SO_REUSEPORT</code> 的多 Reactor 可为每个线程各建一个监听同一端口）；不负责直接收发业务数据，只负责接待新连接。</li>
+<li>内核为 <code>listen_fd</code> 维护<strong>半连接队列（SYN Queue）<strong>与</strong>全连接队列（Accept Queue）</strong>：客户端完成三次握手后，内核创建子 socket（<code>struct sock</code>，其 TCP 部分为 <code>struct tcp_sock</code>）并挂载到连接请求节点 <code>struct request_sock</code> 的 <code>req-&gt;sk</code> 上，由该 <code>request_sock</code> 节点链入全连接队列。调用 <code>accept()</code> / <code>accept4()</code> 时，内核通过 <code>reqsk_queue_remove()</code> 从全连接队列队头移除该节点、取出其中的 <code>req-&gt;sk</code> 并绑定为新的连接文件描述符返回：
+<ul>
+<li>全连接队列为空时：阻塞模式下挂起等待，非阻塞模式下立刻返回 <code>-1</code>（<code>errno = EAGAIN</code>）；</li>
+<li>全连接队列非空时：分配并返回一个新的 <code>conn_fd</code>。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>通信</strong>的文件描述符 <code>conn_fd</code>
+<ul>
+<li>负责和建立连接的客户端进行全双工通信；若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 个并发客户端，就有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> 个独立的 <code>conn_fd</code>（按 TCP 四元组唯一区分）。</li>
+<li>发送数据：调用 <code>write() / send()</code> 将数据从用户态拷贝进内核<strong>发送缓冲区</strong>；返回成功仅代表已写入内核缓冲区，由内核 TCP 协议栈按窗口和拥塞控制异步发往网卡。</li>
+<li>接收数据：调用 <code>read() / recv()</code> 从内核<strong>接收缓冲区</strong>将数据拷贝至用户态缓冲区。</li>
+</ul>
+</li>
+</ol>
+<h4 id="客户端">客户端</h4>
+<ol>
+<li>创建用于通信的套接字：<code>int cfd = socket();</code></li>
+<li>向目标服务器发起三次握手连接：<code>connect();</code></li>
+<li>与服务器进行通信：<code>read() / write() / recv() / send()</code></li>
+<li>断开连接，关闭文件描述符：<code>close();</code></li>
+</ol>
+<h2 id="Socket-编程示例：Linux-Echo-Server">Socket 编程示例：Linux Echo Server</h2>
+<h3 id="整体结构">整体结构</h3>
+<ol>
+<li>创建监听套接字：<strong><code>FdGuard create_listen_socket(std::uint16_t port)</code></strong>
+<ul>
+<li>调用 <code>::socket(...)</code>，立刻装入 <code>FdGuard</code> 托管；</li>
+<li>依次设置 <code>SO_REUSEADDR</code> 和 <code>SO_REUSEPORT</code>；</li>
+<li>构造 <code>sockaddr_in</code> 并调用 <code>::bind(...)</code> -&gt; <code>::listen(..., SOMAXCONN)</code>；</li>
+<li>任意一步失败则 <code>std::perror(...)</code> 并返回无效的 <code>FdGuard{}</code>（<code>FdGuard</code> 自动关闭已打开的 <code>fd</code>）；成功则返回 <code>listen_fd</code>。</li>
+</ul>
+</li>
+<li>循环写入<strong>所有</strong>指定数据：<strong><code>bool write_all(int fd, const char* data, std::size_t len)</code></strong>
+<ul>
+<li>用 <code>std::size_t sent = 0;</code> 循环，直到 <code>sent == len</code>：
+<ul>
+<li>调用 <code>ssize_t n = ::write(fd, data + sent, len - sent);</code></li>
+<li><code>n &gt; 0</code>：<code>sent += static_cast&lt;std::size_t&gt;(n);</code></li>
+<li><code>n &lt; 0 &amp;&amp; errno == EINTR</code>：直接 <code>continue</code> 重试；</li>
+<li><code>n &lt; 0 &amp;&amp; (errno == EAGAIN || errno == EWOULDBLOCK)</code>：短休眠 <code>1ms</code> 后 <code>continue</code> 重试；</li>
+<li>其他情况：打印 <code>std::strerror(errno)</code> 并返回 <code>false</code>。</li>
+</ul>
+</li>
+<li>全部发完返回 <code>true</code>。</li>
+</ul>
+</li>
+<li>处理客户端连接（Echo 回显）：<strong><code>void handle_client(FdGuard conn_fd, const sockaddr_in&amp; client_addr)</code></strong>
+<ul>
+<li>对 <code>conn_fd.get()</code> 开启 <code>TCP_NODELAY</code>；</li>
+<li>用 <code>::inet_ntop</code> + <code>::ntohs</code> 打印客户端 <code>IP:Port</code> 接入日志；</li>
+<li>准备 <code>char buf[4096];</code>，循环调用 <code>::read(conn_fd.get(), buf, sizeof(buf))</code>：
+<ul>
+<li><code>n &gt; 0</code>：调用 <code>write_all(conn_fd.get(), buf, static_cast&lt;std::size_t&gt;(n))</code>，失败则 <code>break</code>；</li>
+<li><code>n == 0</code>：打印客户端正常断开并 <code>break</code>；</li>
+<li><code>n &lt; 0</code>：<code>EINTR</code> 直接 <code>continue</code>；<code>EAGAIN</code>/<code>EWOULDBLOCK</code> 短睡 <code>1ms</code> 再 <code>continue</code>；其他错误打印日志并 <code>break</code>。</li>
+</ul>
+</li>
+<li>函数返回时，形参 <code>FdGuard conn_fd</code> 自动析构关闭连接。</li>
+</ul>
+</li>
+<li><strong><code>int main(int argc, char* argv[])</code></strong>
+<ul>
+<li>开头执行 <code>::signal(SIGPIPE, SIG_IGN);</code>；</li>
+<li>确定端口（默认 <code>8888</code>，可选从 <code>argv[1]</code> 解析）；</li>
+<li>调用 <code>auto listen_fd = create_listen_socket(port);</code>，若 <code>!listen_fd.valid()</code> 返回 <code>1</code>；</li>
+<li>进入 <code>while (true)</code>：准备 <code>sockaddr_in client_addr{}; socklen_t client_len = sizeof(client_addr);</code>，调用 <code>::accept4(...)</code>：
+<ul>
+<li>失败且 <code>errno == EINTR</code> 则 <code>continue</code>；其他错误打印 <code>std::perror</code> 后 <code>continue</code>；</li>
+<li>成功则立即包装为 <code>FdGuard conn_fd(raw_fd);</code>，调用 <code>handle_client(std::move(conn_fd), client_addr);</code>。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="关键工程细节与常见陷阱">关键工程细节与常见陷阱</h3>
+<ul>
+<li><strong>进程级 <code>SIGPIPE</code> 防护</strong>：向已收到对端 <code>RST</code> 的连接再次调用 <code>::write()</code> 时，内核默认发送 <code>SIGPIPE</code> 直接终止服务端进程。必须在启动时调用 <code>::signal(SIGPIPE, SIG_IGN)</code>（或在通用库中使用 <code>::send(..., MSG_NOSIGNAL)</code>），将其转为可捕获的 <code>-1</code> + <code>errno = EPIPE</code>。</li>
+<li><strong>必须用有符号 <code>ssize_t</code> 接 <code>read</code> / <code>write</code> 返回值</strong>：若误用无符号 <code>std::size_t</code>，失败返回的 <code>-1</code> 会回绕为极大正数，直接引发数组越界与死循环。</li>
+<li><strong>RAII 杜绝 <code>CLOSE_WAIT</code> 泄漏</strong>：将 <code>listen_fd</code> 与 <code>conn_fd</code> 立即交由 <code>FdGuard</code> 托管，确保任何 <code>break</code> / <code>return</code> / 异常分支均自动执行 <code>::close()</code>；同时注意 <code>accept4()</code> 的 <code>client_len</code> 是输入-输出参数，每轮循环前必须重置为 <code>sizeof(client_addr)</code>。</li>
+<li><strong>非阻塞标志作用范围</strong>：本例中 <code>listen_fd</code> 保持阻塞以在无连接时零 CPU 休眠，而 <code>accept4(..., SOCK_NONBLOCK)</code> 仅使新领出的 <code>conn_fd</code> 处于非阻塞模式。</li>
+</ul>
+<h3 id="验证方法与架构演进">验证方法与架构演进</h3>
+<ul>
+<li><strong>连通性与系统调用观测</strong>：使用 <code>nc 127.0.0.1 8888</code> 测试多行回显与断连重连，配合 <code>strace -f -tt -e trace=network,read,write,close ./build/debug-asan/echo_server 8888</code> 完整验证 <code>socket -&gt; setsockopt -&gt; bind -&gt; listen -&gt; accept4 -&gt; read -&gt; write -&gt; read()=0 -&gt; close</code> 生命周期；通过服务端主动关闭连接后执行 <code>ss -tan | grep 8888</code> 验证 <code>TIME_WAIT</code> 与 <code>SO_REUSEADDR</code> 的作用。</li>
+<li><strong>当前版本的刻意局限（Day 12 演进动机）</strong>：
+<ol>
+<li><code>main()</code> 同步调用 <code>handle_client()</code>，同一时刻只能服务 1 个客户端；</li>
+<li><code>handle_client()</code> 在 <code>EAGAIN</code> 时以 <code>sleep_for(1ms)</code> 轮询，空闲连接每秒仍产生约 1000 次无效 <code>read()</code> 系统调用（可在 <code>strace</code> 中直观看到）。</li>
+</ol>
+<ul>
+<li>Day 12 引入 <strong><code>epoll</code></strong> 并将 <code>listen_fd</code> 也设为 <code>SOCK_NONBLOCK</code> 后，即可在单线程内零轮询地同时处理大量并发连接。</li>
+</ul>
+</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io">Alex Yuan</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://pink-demon.github.io/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/">https://pink-demon.github.io/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://pink-demon.github.io" target="_blank">Welcome to Alex's blog!</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/IMG_20261126_233659.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/04/PJ1%20LRUCache%E8%AE%BE%E8%AE%A1%E4%B8%8ETTL%E4%BC%98%E5%8C%96/" title="PJ1 LRUCache设计与TTL优化"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">PJ1 LRUCache设计与TTL优化</div></div><div class="info-2"><div class="info-item-1">PJ1 LRUCache 设计与 TTL 优化  对应模块：include/lru_cache.hpp、tests/lru_cache_test.cpp（Day 8） 模块定位：mini-kv-server 存储引擎底层单线程核心组件，提供 O(1)O(1)O(1) 读写、LRU 淘汰、双时钟 TTL 过期管理、惰性删除与定期采样清理能力；并发控制由上层 ShardedLRUCache（Day 10）在分片粒度统一负责。   核心设计与关键取舍 数据结构与 std::string_view 键所有权分离 LRU 缓存包含下面两种数据结构：  双向链表 std::list&lt;Node&gt; 哈希表 std::unordered_map&lt;std::string_view, std::list&lt;Node&gt;::iterator&gt;  其中 Node 包含以下三个成员：  std::string key ``std::string value` std::optional&lt;std::chrono::steady_clock::time_point&gt; ...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/IMG_20261126_233659.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Alex Yuan</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">9</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/pink-demon"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Socket-%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80"><span class="toc-number">1.</span> <span class="toc-text">Socket 编程基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%97%E8%8A%82%E5%BA%8F"><span class="toc-number">1.1.</span> <span class="toc-text">字节序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#IP-%E5%9C%B0%E5%9D%80%E8%BD%AC%E6%8D%A2"><span class="toc-number">1.2.</span> <span class="toc-text">IP 地址转换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#sockaddr-%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-number">1.3.</span> <span class="toc-text">sockaddr 的数据结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A5%97%E6%8E%A5%E5%AD%97%E5%87%BD%E6%95%B0"><span class="toc-number">1.4.</span> <span class="toc-text">套接字函数</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E5%A5%97%E6%8E%A5%E5%AD%97"><span class="toc-number">1.4.1.</span> <span class="toc-text">创建套接字</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%9F%A5%E8%AF%A2%E5%A5%97%E6%8E%A5%E5%AD%97%E9%80%89%E9%A1%B9"><span class="toc-number">1.4.2.</span> <span class="toc-text">配置与查询套接字选项</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B0%86%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%BB%91%E5%AE%9A%E5%88%B0%E6%9C%AC%E5%9C%B0-IP-%E4%B8%8E%E7%AB%AF%E5%8F%A3"><span class="toc-number">1.4.3.</span> <span class="toc-text">将文件描述符绑定到本地 IP 与端口</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B0%86%E5%A5%97%E6%8E%A5%E5%AD%97%E5%88%87%E6%8D%A2%E4%B8%BA%E8%A2%AB%E5%8A%A8%E7%9B%91%E5%90%AC%E7%8A%B6%E6%80%81"><span class="toc-number">1.4.4.</span> <span class="toc-text">将套接字切换为被动监听状态</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AD%89%E5%BE%85%E5%B9%B6%E6%8E%A5%E5%8F%97%E5%AE%A2%E6%88%B7%E7%AB%AF%E8%BF%9E%E6%8E%A5"><span class="toc-number">1.4.5.</span> <span class="toc-text">等待并接受客户端连接</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8E%A5%E6%94%B6%E6%95%B0%E6%8D%AE-%E5%8F%91%E9%80%81%E6%95%B0%E6%8D%AE"><span class="toc-number">1.4.6.</span> <span class="toc-text">接收数据 &amp; 发送数据</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#UDP-%E6%97%A0%E8%BF%9E%E6%8E%A5%E6%95%B0%E6%8D%AE%E6%8A%A5%E6%94%B6%E5%8F%91"><span class="toc-number">1.4.7.</span> <span class="toc-text">UDP 无连接数据报收发</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%EF%BC%88%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%89%E8%BF%9E%E6%8E%A5%E5%88%B0%E6%8C%87%E5%AE%9A-IP-%E5%92%8C%E7%AB%AF%E5%8F%A3"><span class="toc-number">1.4.8.</span> <span class="toc-text">（客户端）连接到指定 IP 和端口</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E5%B1%9E%E6%80%A7"><span class="toc-number">1.4.9.</span> <span class="toc-text">修改文件描述符属性</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BC%98%E9%9B%85%E5%8D%8A%E5%85%B3%E9%97%AD%E4%B8%8E%E5%85%B3%E9%97%AD%E5%A5%97%E6%8E%A5%E5%AD%97"><span class="toc-number">1.4.10.</span> <span class="toc-text">优雅半关闭与关闭套接字</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%9C%AC%E7%AB%AF%E4%B8%8E%E5%AF%B9%E7%AB%AF%E5%9C%B0%E5%9D%80%E4%BF%A1%E6%81%AF"><span class="toc-number">1.4.11.</span> <span class="toc-text">获取本端与对端地址信息</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TCP-%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B"><span class="toc-number">1.5.</span> <span class="toc-text">TCP 通信流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E7%AB%AF"><span class="toc-number">1.5.1.</span> <span class="toc-text">服务端</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-number">1.5.2.</span> <span class="toc-text">客户端</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Socket-%E7%BC%96%E7%A8%8B%E7%A4%BA%E4%BE%8B%EF%BC%9ALinux-Echo-Server"><span class="toc-number">2.</span> <span class="toc-text">Socket 编程示例：Linux Echo Server</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B4%E4%BD%93%E7%BB%93%E6%9E%84"><span class="toc-number">2.1.</span> <span class="toc-text">整体结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%B7%A5%E7%A8%8B%E7%BB%86%E8%8A%82%E4%B8%8E%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1"><span class="toc-number">2.2.</span> <span class="toc-text">关键工程细节与常见陷阱</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E6%96%B9%E6%B3%95%E4%B8%8E%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B"><span class="toc-number">2.3.</span> <span class="toc-text">验证方法与架构演进</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/PJ1%20LRUCache%E8%AE%BE%E8%AE%A1%E4%B8%8ETTL%E4%BC%98%E5%8C%96/" title="PJ1 LRUCache设计与TTL优化">PJ1 LRUCache设计与TTL优化</a><time datetime="2026-12-04T00:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/Socket%20%E7%BC%96%E7%A8%8B%EF%BC%9ALinux%20Echo%20Server/" title="Socket 编程：Linux Echo Server">Socket 编程：Linux Echo Server</a><time datetime="2026-12-04T00:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/02/CH7%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%882%EF%BC%89/" title="CH7 C++17多线程同步基础与TSan（2）">CH7 C++17多线程同步基础与TSan（2）</a><time datetime="2026-12-02T11:00:00.000Z" title="发表于 2026-12-02 11:00:00">2026-12-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/CH6%20C++17%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5%E5%9F%BA%E7%A1%80%E4%B8%8ETSan%EF%BC%881%EF%BC%89/" title="CH6 C++17多线程同步基础与TSan（1）">CH6 C++17多线程同步基础与TSan（1）</a><time datetime="2026-12-01T12:00:00.000Z" title="发表于 2026-12-01 12:00:00">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/CH5%20STL%E6%A0%B8%E5%BF%83%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/" title="CH5 STL核心容器底层">CH5 STL核心容器底层</a><time datetime="2026-11-30T22:00:00.000Z" title="发表于 2026-11-30 22:00:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Alex Yuan</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(async () => {
+  const showKatex = () => {
+    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
+  }
+
+  if (!window.katex_js_css) {
+    window.katex_js_css = true
+    try {
+      await btf.getCSS('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css')
+      if (false) {
+        await btf.getScript('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/copy-tex.min.js')
+      }
+    } catch (e) {
+      console.error('[katex] failed to load assets, showing formulas anyway:', e)
+    }
+  }
+
+  showKatex()
+  btf.addGlobalFn('encrypt', showKatex, 'katex')
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
